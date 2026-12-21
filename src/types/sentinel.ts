@@ -39,7 +39,12 @@ export interface HackathonApplication {
 
 export type NodeStatus = 'active' | 'paused' | 'syncing';
 
-export type CommunityRole = 'Owner' | 'Admin' | 'Moderator' | 'Member';
+export type CommunityRole =
+  | 'Regional Leader'
+  | 'Community Leader'
+  | 'Community Promoter'
+  | 'Community Media Manager'
+  | 'Member';
 
 export interface TeamOpportunityPost {
   id: string;
@@ -161,11 +166,18 @@ export interface NetworkathonState {
 
 export interface UserProfile {
   displayName: string;
+  email: string;
   handle: string;
   bio: string;
   avatarColor: string;
   identityKey: string;
   walletAddress: string;
+  phone?: string;
+  graduationYear?: string;
+  collegeOrDegree?: string;
+  country?: string;
+  state?: string;
+  city?: string;
 }
 
 export interface PeerNode {

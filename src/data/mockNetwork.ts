@@ -15,11 +15,18 @@ import {
 
 export const DEFAULT_USER_PROFILE: UserProfile = {
   displayName: 'Alex Mercer',
+  email: 'alex@sentinel.network',
   handle: '@mercer.snt',
   bio: 'Building decentralized communities & competing in Networkathon 2026 on Sentinel.',
-  avatarColor: 'from-indigo-600 to-blue-600',
+  avatarColor: 'from-emerald-600 to-emerald-700',
   identityKey: 'SNT-8F3A-92C1-E40B',
   walletAddress: '0x71C...94E2',
+  phone: '',
+  graduationYear: '2026',
+  collegeOrDegree: '',
+  country: 'India',
+  state: '',
+  city: '',
 };
 
 export const INITIAL_NETWORKATHON: NetworkathonState = {
@@ -28,8 +35,8 @@ export const INITIAL_NETWORKATHON: NetworkathonState = {
   isRegisteredUser: true,
   lastCodeEnteredDate: null,
   redeemedCodes: [
-    { code: 'NET-ELENA-4B19', pointsAwarded: 100, date: '2026-12-20' },
-    { code: 'NET-KIRA-1D90', pointsAwarded: 100, date: '2026-12-19' },
+    { code: 'NET-ELENA-4B19', pointsAwarded: 50, date: '2026-12-20' },
+    { code: 'NET-KIRA-1D90', pointsAwarded: 50, date: '2026-12-19' },
   ],
 };
 
@@ -42,7 +49,7 @@ export const INITIAL_GLOBAL_TEAMS: GlobalTeam[] = [
     status: 'verified',
     isActiveNow: true,
     activeProjectNote:
-      'RUNNING NOW: Networkathon 2026 Outreach Sprint — share daily codes, onboard new users (+100 pts registered / +5 pts guest), and climb the Rewards Gateway.',
+      'RUNNING NOW: Networkathon 2026 Outreach Sprint — share daily codes, onboard new users (+50 pts for registered users only), and climb the Rewards Gateway.',
     leadHandle: '@priya.snt',
     memberHandles: ['@mercer.snt', '@priya.snt'],
     opportunities: [
@@ -51,7 +58,7 @@ export const INITIAL_GLOBAL_TEAMS: GlobalTeam[] = [
         authorName: 'Platform Admin',
         authorHandle: '@admin.snt',
         content:
-          'PINNED: Networkathon 2026 Growth Sprint is LIVE! Share your code daily and help onboard registered members (+100 pts each) to unlock Claude Pro, Cash Prizes & 5k Vouchers.',
+          'PINNED: Networkathon 2026 Growth Sprint is LIVE! Share your code daily and help onboard registered members (+50 pts each) to unlock Claude Pro, Cash Prizes & 5k Vouchers.',
         createdAtMs: Date.now(),
         isAdminPinned: true,
       },
@@ -271,7 +278,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
         id: 'mem-me',
         displayName: 'Alex Mercer',
         handle: '@mercer.snt',
-        role: 'Owner',
+        role: 'Regional Leader',
         joinedAt: '2026-11-04',
         status: 'online',
         keyFingerprint: 'SNT-8F3A-92C1-E40B',
@@ -280,7 +287,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
         id: 'mem-2',
         displayName: 'Elena Vance',
         handle: '@elena.snt',
-        role: 'Admin',
+        role: 'Community Leader',
         joinedAt: '2026-11-06',
         status: 'online',
         keyFingerprint: 'SNT-4B19-77D2-A10F',
@@ -289,7 +296,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
         id: 'mem-3',
         displayName: 'Marcus Chen',
         handle: '@mchen.snt',
-        role: 'Moderator',
+        role: 'Community Media Manager',
         joinedAt: '2026-11-18',
         status: 'idle',
         keyFingerprint: 'SNT-9C02-31E8-F44A',
@@ -310,9 +317,9 @@ export const INITIAL_COMMUNITIES: Community[] = [
         channelId: 'ch-announcements',
         authorName: 'Alex Mercer',
         authorHandle: '@mercer.snt',
-        authorRole: 'Owner',
+        authorRole: 'Regional Leader',
         content:
-          'Networkathon 2026 is LIVE! Give daily points in Hackathons & Wars (+100 pts for registered users) and join Growth & Outreach or Media Team.',
+          'Networkathon 2026 is LIVE! Give daily points in Hackathons & Wars (+50 pts for registered users) and join Growth & Outreach or Media Team.',
         createdAt: '2h ago',
         likes: 24,
         pinned: true,
@@ -343,7 +350,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
         channelId: 'ch-watch-party',
         authorName: 'Marcus Chen',
         authorHandle: '@mchen.snt',
-        authorRole: 'Moderator',
+        authorRole: 'Community Media Manager',
         content:
           'Movie Verse is live! Drop your movie picks here.',
         createdAt: '18m ago',
@@ -382,7 +389,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
         id: 'mem-5',
         displayName: 'Devon Brooks',
         handle: '@devon.snt',
-        role: 'Owner',
+        role: 'Regional Leader',
         joinedAt: '2026-11-10',
         status: 'online',
         keyFingerprint: 'SNT-6A44-11F0-B82E',
@@ -394,7 +401,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
         channelId: 'ch-cinema-main',
         authorName: 'Devon Brooks',
         authorHandle: '@devon.snt',
-        authorRole: 'Owner',
+        authorRole: 'Regional Leader',
         content:
           'Saturday 9 PM UTC: Sci-Fi Double Feature. Use the Movie Stream tab to enter Movie Verse.',
         createdAt: '3h ago',
@@ -429,7 +436,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
         id: 'mem-6',
         displayName: 'Kira Sato',
         handle: '@kira.snt',
-        role: 'Owner',
+        role: 'Regional Leader',
         joinedAt: '2026-10-29',
         status: 'online',
         keyFingerprint: 'SNT-1D90-55C3-E71B',
@@ -441,7 +448,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
         channelId: 'ch-arcade-lfg',
         authorName: 'Kira Sato',
         authorHandle: '@kira.snt',
-        authorRole: 'Owner',
+        authorRole: 'Regional Leader',
         content:
           'Join Cloud Arcade Collective to get access to our weekend tournament brackets!',
         createdAt: '5h ago',

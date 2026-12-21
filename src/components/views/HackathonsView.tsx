@@ -32,6 +32,8 @@ interface HackathonsViewProps {
   hackathons: GlobalHackathon[];
   wars: CommunityWar[];
   networkathon: NetworkathonState;
+  isSignedIn: boolean;
+  onOpenAuth: () => void;
   onUpdateNetworkathon: (next: NetworkathonState) => void;
   onUpdateWars: (next: CommunityWar[]) => void;
   onBoostCommunityPoints: (communityId: string, delta: number) => void;
@@ -44,6 +46,8 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
   hackathons,
   wars,
   networkathon,
+  isSignedIn,
+  onOpenAuth,
   onUpdateNetworkathon,
   onUpdateWars,
   onBoostCommunityPoints,
@@ -73,7 +77,9 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
     const me = myCommunity.members.find(
       (m) => m.handle === userProfile.handle || m.id === 'mem-me',
     );
-    return me?.role === 'Owner' || me?.role === 'Admin';
+    return (
+      me?.role === 'Regional Leader' || me?.role === 'Community Leader'
+    );
   }, [myCommunity, userProfile.handle]);
 
   const rankedCommunities = useMemo(
@@ -105,6 +111,15 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
 
   const handleRedeemCode = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSignedIn) {
+      setFeedback({
+        type: 'error',
+        text: 'Registered users only! Please sign in with your Name & Email to earn +50 points.',
+      });
+      onOpenAuth();
+      return;
+    }
+
     if (alreadyRedeemedToday) {
       setFeedback({
         type: 'error',
@@ -130,7 +145,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
       return;
     }
 
-    const awarded = networkathon.isRegisteredUser ? 100 : 5;
+    const awarded = 50;
     onUpdateNetworkathon({
       ...networkathon,
       points: networkathon.points + awarded,
@@ -146,14 +161,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
     setCodeInput('');
     setFeedback({
       type: 'success',
-      text: `Code ${cleaned} verified! +${awarded} points added to your score & your community's rank points.`,
-    });
-  };
-
-  const handleToggleAccountType = () => {
-    onUpdateNetworkathon({
-      ...networkathon,
-      isRegisteredUser: !networkathon.isRegisteredUser,
+      text: `Code ${cleaned} verified! +50 points added to your score & your community's rank points.`,
     });
   };
 
@@ -286,31 +294,18 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-900">
-                  Daily Support Code Points Rules
+                  Daily Support Code Rule
                 </span>
-                <button
-                  type="button"
-                  onClick={handleToggleAccountType}
-                  className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white border border-slate-200 text-emerald-700 hover:border-emerald-600 cursor-pointer"
-                >
-                  Mode:{' '}
-                  {networkathon.isRegisteredUser
-                    ? 'Registered (+100)'
-                    : 'Unregistered (+5)'}
-                </button>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700">
+                  {isSignedIn ? 'Registered' : 'Sign In Required'}
+                </span>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2 rounded-lg bg-white border border-slate-200">
-                  <div className="text-slate-600">Unregistered User</div>
-                  <div className="font-mono font-semibold text-slate-900">
-                    +5 Points / code
-                  </div>
+              <div className="p-3 rounded-lg bg-white border border-emerald-600/35">
+                <div className="text-xs font-semibold text-emerald-700">
+                  Registered Users Only
                 </div>
-                <div className="p-2 rounded-lg bg-white border border-emerald-600/40">
-                  <div className="text-emerald-700">Registered User</div>
-                  <div className="font-mono font-semibold text-slate-900">
-                    +100 Points / code
-                  </div>
+                <div className="text-sm font-mono font-bold text-slate-900 mt-0.5">
+                  +50 Points / code (1 code per day)
                 </div>
               </div>
             </div>
@@ -325,8 +320,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
                   <Ticket className="w-4 h-4 text-emerald-600" />
                   <span>
-                    Claim Daily Points — Enter Member Code (1 code/day ·{' '}
-                    {networkathon.isRegisteredUser ? '+100 pts' : '+5 pts'})
+                    Claim Daily Points — Enter Member Code (1 code/day · +50 pts for registered users)
                   </span>
                 </div>
                 <span className="text-[11px] font-mono text-emerald-700">

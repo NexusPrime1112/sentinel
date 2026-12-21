@@ -67,9 +67,9 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
               </div>
               <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
                 Claim daily points during Networkathon 2026 (
-                <strong className="text-slate-900">+100 pts</strong> registered,{' '}
-                <strong className="text-slate-900">+5 pts</strong> guest),
-                contribute to active teams, and unlock the Rewards Gateway.
+                <strong className="text-slate-900">+50 pts</strong> for
+                registered users only), contribute to active teams, and unlock
+                the Rewards Gateway.
               </p>
             </div>
           </div>

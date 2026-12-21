@@ -61,6 +61,7 @@ const STORAGE_KEYS = {
   wars: 'sentinel_wars_v1',
   networkathon: 'sentinel_networkathon_v1',
   applications: 'sentinel_hackathon_applications_v1',
+  signedIn: 'sentinel_signed_in_v1',
 };
 
 function loadStored<T>(key: string, fallback: T): T {
@@ -121,7 +122,52 @@ export const App: React.FC = () => {
   const [applications, setApplications] = useState<HackathonApplication[]>(() =>
     loadStored(STORAGE_KEYS.applications, []),
   );
+  const [isSignedIn, setIsSignedIn] = useState<boolean>(() =>
+    loadStored(STORAGE_KEYS.signedIn, false),
+  );
+  const [showAuthModal, setShowAuthModal] = useState<boolean>(() => !loadStored(STORAGE_KEYS.signedIn, false));
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
   const [joinTrack, setJoinTrack] = useState<HackathonTrackId>('crypto-build');
+
+  const handleAuthSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authName.trim() || !authEmail.trim()) return;
+    const cleanHandle = `@${authName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '.')
+      .replace(/^\.|\.$/g, '')}.snt`;
+    const nextProfile: UserProfile = {
+      ...userProfile,
+      displayName: authName.trim(),
+      email: authEmail.trim(),
+      handle: cleanHandle,
+    };
+    setUserProfile(nextProfile);
+    saveStored(STORAGE_KEYS.profile, nextProfile);
+    const nextNet: NetworkathonState = {
+      ...networkathon,
+      isRegisteredUser: true,
+    };
+    setNetworkathon(nextNet);
+    saveStored(STORAGE_KEYS.networkathon, nextNet);
+    setIsSignedIn(true);
+    saveStored(STORAGE_KEYS.signedIn, true);
+    setShowAuthModal(false);
+  };
+
+  const handleSignOut = () => {
+    setIsSignedIn(false);
+    saveStored(STORAGE_KEYS.signedIn, false);
+    const nextNet: NetworkathonState = {
+      ...networkathon,
+      isRegisteredUser: false,
+    };
+    setNetworkathon(nextNet);
+    saveStored(STORAGE_KEYS.networkathon, nextNet);
+    setShowAuthModal(true);
+  };
 
   const openJoinPage = (track: HackathonTrackId = 'crypto-build') => {
     setJoinTrack(track);
@@ -306,6 +352,8 @@ export const App: React.FC = () => {
           onToggleNode={handleToggleNode}
           userProfile={userProfile}
           userPoints={networkathon.points}
+          isSignedIn={isSignedIn}
+          onOpenAuth={() => setShowAuthModal(true)}
           backendConfig={backendConfig}
           announcements={announcements}
           teams={teams}
@@ -348,6 +396,8 @@ export const App: React.FC = () => {
                 hackathons={hackathons}
                 wars={wars}
                 networkathon={networkathon}
+                isSignedIn={isSignedIn}
+                onOpenAuth={() => setShowAuthModal(true)}
                 onUpdateNetworkathon={handleUpdateNetworkathon}
                 onUpdateWars={handleUpdateWars}
                 onBoostCommunityPoints={handleBoostCommunityPoints}
@@ -372,6 +422,9 @@ export const App: React.FC = () => {
                 profile={userProfile}
                 communities={communities}
                 networkathon={networkathon}
+                isSignedIn={isSignedIn}
+                onOpenAuth={() => setShowAuthModal(true)}
+                onSignOut={handleSignOut}
                 onSaveProfile={handleSaveProfile}
               />
             )}
@@ -457,7 +510,7 @@ export const App: React.FC = () => {
       )}
 
       {/* Direct On-Load / Reload Announcements Popup */}
-      {showWelcomePopup && (
+      {!showAuthModal && showWelcomePopup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="w-full max-w-2xl rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xl animate-pop-in">
             <div className="relative bg-gradient-to-r from-emerald-50 via-white to-slate-50 border-b border-slate-200 p-6 text-slate-900">
@@ -603,6 +656,78 @@ export const App: React.FC = () => {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Clean Login / Register Modal (Name + Email Only) */}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xl animate-pop-in">
+            <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Sign In to Sentinel
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Enter your name &amp; email to register and earn +50 pts per support code.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(false)}
+                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-900 cursor-pointer"
+                aria-label="Continue as guest"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleAuthSubmit} className="p-6 space-y-4">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-slate-900">
+                  Full Name *
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={authName}
+                  onChange={(e) => setAuthName(e.target.value)}
+                  placeholder="e.g. Alex Rivera"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-slate-900">
+                  Email Address *
+                </span>
+                <input
+                  type="email"
+                  required
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
+                />
+              </label>
+              <p className="text-[11px] text-slate-500">
+                You can add your optional phone number, graduation year, and location later in Profile.
+              </p>
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(false)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+                >
+                  Browse as Guest
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                >
+                  Continue
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

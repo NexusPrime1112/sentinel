@@ -1,17 +1,10 @@
 import React from 'react';
 import {
-  Activity,
   BookOpen,
   Briefcase,
   Coins,
-  Cpu,
   Film,
   Gamepad2,
-  Globe,
-  Layers,
-  Lock,
-  Megaphone,
-  Settings,
   Sparkles,
   Trophy,
   User,
@@ -55,22 +48,7 @@ const STREAMING_NAV: NavItem[] = [
   { id: 'movies', label: 'Movies', icon: Film },
 ];
 
-const ADMIN_GOV_NAV: NavItem[] = [
-  { id: 'overview', label: 'Platform Overview', icon: Activity },
-  { id: 'admin-hackathons', label: 'Push Hackathons', icon: Megaphone, badge: 'Admin' },
-  { id: 'governance', label: 'Governance & Roles', icon: Lock },
-];
-
-const ADMIN_NET_NAV: NavItem[] = [
-  { id: 'mesh', label: 'Mesh Topology', icon: Globe },
-  { id: 'node', label: 'Browser Node', icon: Cpu },
-  { id: 'ledger', label: 'Epoch Ledger', icon: Layers },
-  { id: 'settings', label: 'Backend & Sync', icon: Settings },
-];
-
 export const Sidebar: React.FC<SidebarProps> = ({
-  portalMode,
-  onChangePortal,
   activeTab,
   onSelectTab,
   nodeStatus,
@@ -157,7 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               SENTINEL
             </div>
             <div className="text-[11px] font-mono text-emerald-700/70 mt-0.5">
-              {portalMode === 'user' ? 'User Workspace' : 'Admin Console'}
+              User Workspace
             </div>
           </div>
         </div>
@@ -171,47 +149,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      {/* Portal Switcher */}
-      <div className="px-3 pt-4 pb-2">
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-50 border border-slate-200">
-          <button
-            type="button"
-            onClick={() => onChangePortal('user')}
-            className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              portalMode === 'user'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            User Portal
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangePortal('admin')}
-            className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              portalMode === 'admin'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Admin Console
-          </button>
-        </div>
-      </div>
-
       {/* Navigation Sections */}
-      <div className="flex-1 overflow-y-auto px-3 py-3">
-        {portalMode === 'user' ? (
-          <>
-            {renderNavGroup('Workspace', USER_NAV)}
-            {renderNavGroup('Streaming Portals', STREAMING_NAV)}
-          </>
-        ) : (
-          <>
-            {renderNavGroup('Administration', ADMIN_GOV_NAV)}
-            {renderNavGroup('Network & Backend', ADMIN_NET_NAV)}
-          </>
-        )}
+      <div className="flex-1 overflow-y-auto px-3 py-4">
+        {renderNavGroup('Workspace', USER_NAV)}
+        {renderNavGroup('Streaming Portals', STREAMING_NAV)}
       </div>
 
       {/* Footer Edge Pill */}

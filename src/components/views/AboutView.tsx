@@ -108,30 +108,28 @@ export const AboutView: React.FC = () => {
         <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-2.5">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
             <Crown className="w-4 h-4 text-amber-400" />
-            <span>Role Hierarchy &amp; Powers</span>
+            <span>Community Role Hierarchy</span>
           </div>
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed">
             <li>
-              <strong className="text-slate-900">
-                1. Platform Super-Admin:
-              </strong>{' '}
-              Pushes Global Hackathons &amp; Announcements, verifies Global
-              Teams, and manages infrastructure.
+              <strong className="text-slate-900">1. Regional Leader:</strong>{' '}
+              Oversees regional communities, events, and major Community Wars.
             </li>
             <li>
-              <strong className="text-slate-900">2. Community Owner:</strong>{' '}
-              Starts rank-matched Community Wars, appoints Admins/Moderators,
-              and manages invites.
+              <strong className="text-slate-900">2. Community Leader:</strong>{' '}
+              Leads the community, starts rank-matched Wars, and manages channels.
             </li>
             <li>
-              <strong className="text-slate-900">
-                3. Community Admin / Moderator:
-              </strong>{' '}
-              Creates channels, pins posts, and moderates members.
+              <strong className="text-slate-900">3. Community Promoter:</strong>{' '}
+              Drives member growth, Networkathon support codes, and onboarding.
             </li>
             <li>
-              <strong className="text-slate-900">4. Member:</strong> Joins 1
-              community + multiple teams, claims daily points, and competes.
+              <strong className="text-slate-900">4. Community Media Manager:</strong>{' '}
+              Publishes social updates, announcements, and campaign media.
+            </li>
+            <li>
+              <strong className="text-slate-900">5. Member:</strong> Joins 1
+              community + multiple teams, earns daily points, and competes.
             </li>
           </ul>
         </div>
@@ -143,17 +141,19 @@ export const AboutView: React.FC = () => {
           </div>
           <p className="text-xs text-slate-600 leading-relaxed">
             During <strong className="text-slate-900">Networkathon</strong>,
-            click <strong className="text-emerald-700">Claim Daily Points</strong>{' '}
-            once per day:
+            registered users can click{' '}
+            <strong className="text-emerald-700">Claim Daily Points</strong>{' '}
+            once per day to support another member:
           </p>
           <ul className="text-xs text-slate-600 space-y-1">
             <li>
-              • <strong className="text-slate-900">Unregistered user</strong> ={' '}
-              <strong className="text-emerald-700">+5 points</strong>
+              • <strong className="text-slate-900">Registered users only</strong>{' '}
+              earn <strong className="text-emerald-700">+50 points</strong> per
+              support code (1 code/day).
             </li>
             <li>
-              • <strong className="text-slate-900">Registered user</strong> ={' '}
-              <strong className="text-emerald-700">+100 points</strong>
+              • Sign in with your <strong className="text-slate-900">Name &amp; Email</strong>{' '}
+              to unlock support code points and rewards.
             </li>
           </ul>
         </div>

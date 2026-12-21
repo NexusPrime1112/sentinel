@@ -68,7 +68,7 @@ const TRACKS: {
     summary:
       'Started by Baylight Community. Participate with your community and daily support codes to unlock Claude Pro, cash prizes, BigBasket & Starbucks vouchers.',
     highlights: [
-      'Daily sharable support codes (+100 pts registered / +5 pts guest)',
+      'Daily sharable support codes (+50 pts for registered users only)',
       'Boosts both personal rewards & community rank',
       'Active across all Sentinel communities',
     ],

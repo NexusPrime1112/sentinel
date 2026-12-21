@@ -1,13 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   Bell,
-  GitBranch,
   Menu,
-  Pause,
-  Play,
-  RefreshCw,
   Search,
-  Shield,
   Trophy,
 } from 'lucide-react';
 import {
@@ -30,6 +25,8 @@ interface TopBarProps {
   onToggleNode: () => void;
   userProfile: UserProfile;
   userPoints: number;
+  isSignedIn: boolean;
+  onOpenAuth: () => void;
   backendConfig: BackendConfig;
   announcements: AdminAnnouncement[];
   teams: GlobalTeam[];
@@ -105,15 +102,12 @@ const TAB_TITLES: Record<NavTab, { title: string; subtitle: string }> = {
 };
 
 export const TopBar: React.FC<TopBarProps> = ({
-  portalMode,
-  onChangePortal,
   activeTab,
   onSelectTab,
-  nodeStatus,
-  onToggleNode,
   userProfile,
   userPoints,
-  backendConfig,
+  isSignedIn,
+  onOpenAuth,
   announcements,
   teams,
   hackathons,
@@ -175,14 +169,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             <h1 className="text-sm sm:text-base font-semibold text-slate-900 truncate">
               {meta.title}
             </h1>
-            <span
-              className={`hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${
-                portalMode === 'admin'
-                  ? 'bg-amber-500/15 text-amber-700 border border-amber-500/30'
-                  : 'bg-emerald-600/15 text-emerald-700 border border-emerald-600/30'
-              }`}
-            >
-              {portalMode === 'admin' ? 'Admin' : 'User'}
+            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-emerald-600/15 text-emerald-700 border border-emerald-600/30">
+              {isSignedIn ? 'Registered' : 'Guest'}
             </span>
           </div>
           <p className="text-xs text-slate-600 truncate hidden md:block">
@@ -270,78 +258,39 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
-        {portalMode === 'admin' ? (
-          <>
-            <div className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-600">
-              <GitBranch className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{backendConfig.clusterSlotId}</span>
+        <button
+          type="button"
+          onClick={() => onSelectTab('hackathons')}
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600/15 border border-emerald-600/35 text-xs font-mono font-semibold text-emerald-700 hover:bg-emerald-600/25 cursor-pointer"
+        >
+          <Trophy className="w-3.5 h-3.5 text-emerald-600" />
+          <span>{userPoints.toLocaleString()} pts</span>
+        </button>
+
+        {isSignedIn ? (
+          <button
+            type="button"
+            onClick={() => onSelectTab('profile')}
+            className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 cursor-pointer"
+            title="Open Profile & Points"
+          >
+            <div
+              className={`w-7 h-7 rounded-full bg-gradient-to-br ${userProfile.avatarColor} flex items-center justify-center text-[11px] font-bold text-white`}
+            >
+              {userProfile.displayName.slice(0, 2).toUpperCase()}
             </div>
-
-            <button
-              type="button"
-              onClick={onToggleNode}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                nodeStatus === 'active'
-                  ? 'bg-white hover:bg-slate-100 text-slate-900 border border-slate-200'
-                  : nodeStatus === 'syncing'
-                    ? 'bg-amber-500/15 text-amber-700 border border-amber-500/30'
-                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-              }`}
-            >
-              {nodeStatus === 'active' ? (
-                <>
-                  <Pause className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Pause Relay</span>
-                </>
-              ) : nodeStatus === 'syncing' ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span className="hidden sm:inline">Syncing...</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span className="hidden sm:inline">Start Relay</span>
-                </>
-              )}
-            </button>
-          </>
+            <span className="hidden xl:inline text-xs font-medium text-slate-900">
+              {userProfile.displayName.split(' ')[0]}
+            </span>
+          </button>
         ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => onSelectTab('hackathons')}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600/15 border border-emerald-600/35 text-xs font-mono font-semibold text-emerald-700 hover:bg-emerald-600/25 cursor-pointer"
-            >
-              <Trophy className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{userPoints.toLocaleString()} pts</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSelectTab('profile')}
-              className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 cursor-pointer"
-              title="Open Profile & Points"
-            >
-              <div
-                className={`w-7 h-7 rounded-full bg-gradient-to-br ${userProfile.avatarColor} flex items-center justify-center text-[11px] font-bold text-white`}
-              >
-                {userProfile.displayName.slice(0, 2).toUpperCase()}
-              </div>
-              <span className="hidden xl:inline text-xs font-medium text-slate-900">
-                {userProfile.displayName.split(' ')[0]}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onChangePortal('admin')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>Admin</span>
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <span>Sign In</span>
+          </button>
         )}
       </div>
     </header>

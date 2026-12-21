@@ -35,9 +35,10 @@ type HubMode = 'workspace' | 'discover';
 type CommunitySubTab = 'feed' | 'members' | 'manage';
 
 const ROLE_COLORS: Record<CommunityRole, string> = {
-  Owner: 'bg-amber-500/15 text-amber-700 border-amber-500/30',
-  Admin: 'bg-emerald-600/20 text-emerald-700 border-emerald-600/40',
-  Moderator: 'bg-sky-500/15 text-sky-700 border-sky-500/30',
+  'Regional Leader': 'bg-amber-50 text-amber-700 border-amber-200',
+  'Community Leader': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'Community Promoter': 'bg-sky-50 text-sky-700 border-sky-200',
+  'Community Media Manager': 'bg-violet-50 text-violet-700 border-violet-200',
   Member: 'bg-slate-100 text-slate-600 border-slate-200',
 };
 
@@ -105,9 +106,10 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
   }, [activeCommunity, userProfile.handle]);
 
   const canManage =
-    myMemberRecord?.role === 'Owner' ||
-    myMemberRecord?.role === 'Admin' ||
-    myMemberRecord?.role === 'Moderator';
+    myMemberRecord?.role === 'Regional Leader' ||
+    myMemberRecord?.role === 'Community Leader' ||
+    myMemberRecord?.role === 'Community Promoter' ||
+    myMemberRecord?.role === 'Community Media Manager';
 
   const updateCommunity = (
     communityId: string,
@@ -176,7 +178,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
           id: 'mem-me',
           displayName: userProfile.displayName,
           handle: userProfile.handle,
-          role: 'Owner',
+          role: 'Community Leader',
           joinedAt: new Date().toISOString().slice(0, 10),
           status: 'online',
           keyFingerprint: userProfile.identityKey,
@@ -188,7 +190,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
           channelId: annId,
           authorName: userProfile.displayName,
           authorHandle: userProfile.handle,
-          authorRole: 'Owner',
+          authorRole: 'Community Leader',
           content: `Welcome to ${trimmed}! Share the invite code ${inviteCode} to bring members in.`,
           createdAt: 'Just now',
           likes: 1,
@@ -890,7 +892,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
                           {m.joinedAt}
                         </td>
                         <td className="py-3">
-                          {canManage && m.role !== 'Owner' ? (
+                          {canManage && m.role !== 'Regional Leader' ? (
                             <select
                               value={m.role}
                               onChange={(e) =>
@@ -901,8 +903,9 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
                               }
                               className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-emerald-600"
                             >
-                              <option value="Admin">Admin</option>
-                              <option value="Moderator">Moderator</option>
+                              <option value="Community Leader">Community Leader</option>
+                              <option value="Community Promoter">Community Promoter</option>
+                              <option value="Community Media Manager">Community Media Manager</option>
                               <option value="Member">Member</option>
                             </select>
                           ) : (
@@ -914,7 +917,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
                           )}
                         </td>
                         <td className="py-3 text-right">
-                          {canManage && m.role !== 'Owner' ? (
+                          {canManage && m.role !== 'Regional Leader' ? (
                             <button
                               type="button"
                               onClick={() => handleToggleBan(m.id)}
