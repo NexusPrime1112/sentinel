@@ -98,7 +98,7 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
                 </span>
               </div>
               <div className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                <Gift className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <Gift className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>{rew.title}</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">

@@ -472,7 +472,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
       {ruleAlert && (
         <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 flex items-center justify-between gap-3 text-xs text-amber-200">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
             <span>{ruleAlert}</span>
           </div>
           <button
@@ -500,7 +500,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
               invite code below to join.
             </p>
             {inviteFeedback && (
-              <p className="text-xs text-rose-400 mt-2 font-medium">
+              <p className="text-xs text-rose-600 mt-2 font-medium">
                 {inviteFeedback}
               </p>
             )}
@@ -546,7 +546,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
                       {activeCommunity.name}
                     </h2>
                     {activeCommunity.visibility === 'private' && (
-                      <Lock className="w-3.5 h-3.5 text-amber-400" />
+                      <Lock className="w-3.5 h-3.5 text-amber-600" />
                     )}
                     {myMemberRecord && (
                       <span
@@ -775,7 +775,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
                           onClick={() => handleToggleLike(post.id)}
                           className={`flex items-center gap-1.5 text-xs cursor-pointer ${
                             post.likedByMe
-                              ? 'text-rose-400'
+                              ? 'text-rose-600'
                               : 'text-slate-600 hover:text-slate-900'
                           }`}
                         >

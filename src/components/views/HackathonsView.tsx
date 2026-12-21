@@ -351,7 +351,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                   className={`text-xs font-medium ${
                     feedback.type === 'success'
                       ? 'text-emerald-700'
-                      : 'text-rose-400'
+                      : 'text-rose-600'
                   }`}
                 >
                   {feedback.text}
@@ -366,7 +366,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
       <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Crown className="w-4 h-4 text-amber-400" />
+            <Crown className="w-4 h-4 text-amber-600" />
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
                 Community Ranks &amp; Annual Secret Rewards
@@ -567,7 +567,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                     </span>
                   </div>
                   <div className="text-sm font-semibold text-slate-900 flex items-center gap-1.5 pt-1">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     <span>{rew.title}</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -584,7 +584,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
       <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Swords className="w-4 h-4 text-rose-400" />
+            <Swords className="w-4 h-4 text-rose-600" />
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
                 Community Wars (Rank-Matched 1v1 Battles)
@@ -702,7 +702,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
       {/* Global Hackathons Directory */}
       <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-amber-400" />
+          <Trophy className="w-4 h-4 text-amber-600" />
           <h3 className="text-sm font-semibold text-slate-900">
             Global Hackathons
           </h3>
@@ -735,7 +735,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
               </div>
               <div className="text-left sm:text-right shrink-0">
                 <div className="text-xs font-mono text-slate-900 flex items-center sm:justify-end gap-1">
-                  <Award className="w-3.5 h-3.5 text-amber-400" />
+                  <Award className="w-3.5 h-3.5 text-amber-600" />
                   <span>{h.dates}</span>
                 </div>
                 <div className="text-[11px] text-slate-600 mt-0.5">

@@ -133,6 +133,7 @@ export const App: React.FC = () => {
   const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
   const [authName, setAuthName] = useState('');
   const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [joinTrack, setJoinTrack] = useState<HackathonTrackId>('crypto-build');
 
@@ -153,16 +154,26 @@ export const App: React.FC = () => {
 
   const handleAuthSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const emailClean = authEmail.trim().toLowerCase();
-    if (!emailClean) return;
+    const idOrEmail = authEmail.trim().toLowerCase();
+    const pass = authPassword;
+    if (!idOrEmail || pass.length < 4) {
+      setAuthError('Please enter your Email/ID and a password (min 4 characters).');
+      return;
+    }
 
     const existing = registeredUsers.find(
-      (u) => u.email?.toLowerCase() === emailClean,
+      (u) =>
+        u.email?.toLowerCase() === idOrEmail ||
+        u.identityKey?.toLowerCase() === idOrEmail,
     );
 
     if (authMode === 'login') {
       if (!existing) {
-        setAuthError('No account found for this email. Switch to Register to create one.');
+        setAuthError('No account found for this Email or Sentinel ID. Switch to Register to create one.');
+        return;
+      }
+      if (existing.password && existing.password !== pass) {
+        setAuthError('Incorrect password. Please try again.');
         return;
       }
       completeSignIn(existing);
@@ -171,7 +182,7 @@ export const App: React.FC = () => {
 
     if (!authName.trim()) return;
     if (existing) {
-      completeSignIn({ ...existing, displayName: authName.trim() });
+      setAuthError('An account with this email already exists. Switch to Log In.');
       return;
     }
 
@@ -190,6 +201,7 @@ export const App: React.FC = () => {
       email: authEmail.trim(),
       handle: cleanHandle,
       identityKey: newId,
+      password: pass,
     };
     const nextUsers = [nextProfile, ...registeredUsers];
     setRegisteredUsers(nextUsers);
@@ -339,6 +351,14 @@ export const App: React.FC = () => {
   const handleSaveProfile = (next: UserProfile) => {
     setUserProfile(next);
     saveStored(STORAGE_KEYS.profile, next);
+    setRegisteredUsers((prev) => {
+      const exists = prev.some((u) => u.identityKey === next.identityKey);
+      const updated = exists
+        ? prev.map((u) => (u.identityKey === next.identityKey ? next : u))
+        : [next, ...prev];
+      saveStored(STORAGE_KEYS.users, updated);
+      return updated;
+    });
   };
 
   const handleUpdateHackathons = (next: GlobalHackathon[]) => {
@@ -776,18 +796,34 @@ export const App: React.FC = () => {
               )}
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-slate-900">
-                  Email Address *
+                  {authMode === 'login'
+                    ? 'Email Address or Sentinel ID *'
+                    : 'Email Address *'}
                 </span>
                 <input
-                  type="email"
+                  type={authMode === 'login' ? 'text' : 'email'}
                   required
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
                   placeholder={
                     authMode === 'login'
-                      ? 'e.g. alex@sentinel.network'
+                      ? 'alex@sentinel.network or SNT-8F3A-92C1-E40B'
                       : 'you@example.com'
                   }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-slate-900">
+                  Password *
+                </span>
+                <input
+                  type="password"
+                  required
+                  minLength={4}
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="Enter password (min 4 chars)"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
                 />
               </label>
@@ -799,7 +835,7 @@ export const App: React.FC = () => {
               <p className="text-[11px] text-slate-500">
                 {authMode === 'register'
                   ? 'Add optional phone, graduation passing year & location later in Profile.'
-                  : 'Demo existing user: alex@sentinel.network'}
+                  : 'Demo login: alex@sentinel.network / sentinel123'}
               </p>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button

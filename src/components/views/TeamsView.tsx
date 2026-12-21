@@ -216,7 +216,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({
                 ) : (
                   <div className="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 space-y-1">
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
-                      <Clock className="w-3.5 h-3.5 text-amber-400" />
+                      <Clock className="w-3.5 h-3.5 text-amber-600" />
                       <span>Projects &amp; Milestones: Coming Soon</span>
                     </div>
                     <p className="text-[11px] text-slate-500 leading-relaxed">

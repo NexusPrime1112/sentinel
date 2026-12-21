@@ -172,6 +172,7 @@ export interface UserProfile {
   avatarColor: string;
   identityKey: string;
   walletAddress: string;
+  password?: string;
   phone?: string;
   graduationYear?: string;
   collegeOrDegree?: string;

@@ -71,7 +71,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       value: `${totalEarnedSNT.toFixed(2)} SNT`,
       delta: `Session ${formatDuration(sessionUptimeSeconds)}`,
       icon: Shield,
-      accent: 'text-amber-400',
+      accent: 'text-amber-600',
     },
   ];
 

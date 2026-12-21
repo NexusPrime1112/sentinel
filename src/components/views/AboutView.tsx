@@ -107,7 +107,7 @@ export const AboutView: React.FC = () => {
 
         <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-2.5">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Crown className="w-4 h-4 text-amber-400" />
+            <Crown className="w-4 h-4 text-amber-600" />
             <span>Community Role Hierarchy</span>
           </div>
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed">
@@ -160,7 +160,7 @@ export const AboutView: React.FC = () => {
 
         <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-2.5">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Swords className="w-4 h-4 text-rose-400" />
+            <Swords className="w-4 h-4 text-rose-600" />
             <span>Community Wars &amp; Secret Annual Rewards</span>
           </div>
           <p className="text-xs text-slate-600 leading-relaxed">

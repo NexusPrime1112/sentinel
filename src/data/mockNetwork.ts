@@ -21,6 +21,7 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   avatarColor: 'from-emerald-600 to-emerald-700',
   identityKey: 'SNT-8F3A-92C1-E40B',
   walletAddress: '0x71C...94E2',
+  password: 'sentinel123',
   phone: '',
   graduationYear: '2026',
   collegeOrDegree: '',

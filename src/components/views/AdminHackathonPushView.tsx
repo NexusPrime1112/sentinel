@@ -100,7 +100,7 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex items-center gap-3 text-xs text-amber-200">
-        <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+        <Lock className="w-4 h-4 text-amber-600 shrink-0" />
         <span>
           <strong>Admin-Only Publishing Console:</strong> Only the Platform
           Super-Admin can push new Global Hackathons and launch 1v1 Community
@@ -186,7 +186,7 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
           className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4"
         >
           <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-            <Swords className="w-4 h-4 text-rose-400" />
+            <Swords className="w-4 h-4 text-rose-600" />
             <h2 className="text-sm font-semibold text-slate-900">
               Launch Community War (1v1)
             </h2>
