@@ -21,6 +21,7 @@ import {
   Community,
   CommunityWar,
   GlobalHackathon,
+  HackathonTrackId,
   NetworkathonState,
   UserProfile,
 } from '../../types/sentinel';
@@ -34,6 +35,7 @@ interface HackathonsViewProps {
   onUpdateNetworkathon: (next: NetworkathonState) => void;
   onUpdateWars: (next: CommunityWar[]) => void;
   onBoostCommunityPoints: (communityId: string, delta: number) => void;
+  onOpenJoinPage?: (track?: HackathonTrackId) => void;
 }
 
 export const HackathonsView: React.FC<HackathonsViewProps> = ({
@@ -45,6 +47,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
   onUpdateNetworkathon,
   onUpdateWars,
   onBoostCommunityPoints,
+  onOpenJoinPage,
 }) => {
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [showRewardsModal, setShowRewardsModal] = useState(false);
@@ -481,6 +484,18 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                   </strong>
                   !
                 </p>
+                {onOpenJoinPage && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowRewardsModal(false);
+                      onOpenJoinPage('earn-posts');
+                    }}
+                    className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A]/20 hover:bg-[#16A36A]/30 border border-[#16A36A]/40 text-[11px] font-semibold text-[#A3E6C1] cursor-pointer"
+                  >
+                    <span>Join &amp; Register</span>
+                  </button>
+                )}
               </div>
 
               <div className="p-4 rounded-xl bg-[#0B1210] border border-emerald-500/40 space-y-2">
@@ -505,6 +520,18 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                     provide you funds! You find the team.
                   </strong>
                 </p>
+                {onOpenJoinPage && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowRewardsModal(false);
+                      onOpenJoinPage('crypto-build');
+                    }}
+                    className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A] hover:bg-[#19B577] text-[11px] font-bold text-[#0B1210] cursor-pointer"
+                  >
+                    <span>Join &amp; Register Now</span>
+                  </button>
+                )}
               </div>
             </div>
 

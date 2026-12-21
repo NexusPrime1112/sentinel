@@ -5,6 +5,7 @@ export type NavTab =
   | 'teams'
   | 'opportunities'
   | 'hackathons'
+  | 'join-hackathon'
   | 'movies'
   | 'games'
   | 'about'
@@ -16,6 +17,23 @@ export type NavTab =
   | 'node'
   | 'ledger'
   | 'settings';
+
+export type HackathonTrackId = 'crypto-build' | 'earn-posts' | 'networkathon-2026';
+
+export interface HackathonApplication {
+  id: string;
+  trackId: HackathonTrackId;
+  trackTitle: string;
+  applicantName: string;
+  applicantDid: string;
+  ideaTitle: string;
+  ideaPitch: string;
+  teamStatus: 'looking-for-team' | 'have-team';
+  teamNotes: string;
+  socialHandle: string;
+  submittedAt: string;
+  status: 'Submitted';
+}
 
 export type NodeStatus = 'active' | 'paused' | 'syncing';
 

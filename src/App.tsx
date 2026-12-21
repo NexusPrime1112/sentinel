@@ -7,6 +7,7 @@ import { CommunityHubView } from './components/views/CommunityHubView';
 import { TeamsView } from './components/views/TeamsView';
 import { OpportunitiesView } from './components/views/OpportunitiesView';
 import { HackathonsView } from './components/views/HackathonsView';
+import { HackathonJoinView } from './components/views/HackathonJoinView';
 import { AboutView } from './components/views/AboutView';
 import { ProfileView } from './components/views/ProfileView';
 import { AdminHackathonPushView } from './components/views/AdminHackathonPushView';
@@ -38,6 +39,8 @@ import {
   CommunityWar,
   GlobalHackathon,
   GlobalTeam,
+  HackathonApplication,
+  HackathonTrackId,
   NavTab,
   NetworkathonState,
   NodeStatus,
@@ -57,6 +60,7 @@ const STORAGE_KEYS = {
   hackathons: 'sentinel_hackathons_v1',
   wars: 'sentinel_wars_v1',
   networkathon: 'sentinel_networkathon_v1',
+  applications: 'sentinel_hackathon_applications_v1',
 };
 
 function loadStored<T>(key: string, fallback: T): T {
@@ -114,6 +118,25 @@ export const App: React.FC = () => {
   const [networkathon, setNetworkathon] = useState<NetworkathonState>(() =>
     loadStored(STORAGE_KEYS.networkathon, INITIAL_NETWORKATHON),
   );
+  const [applications, setApplications] = useState<HackathonApplication[]>(() =>
+    loadStored(STORAGE_KEYS.applications, []),
+  );
+  const [joinTrack, setJoinTrack] = useState<HackathonTrackId>('crypto-build');
+
+  const openJoinPage = (track: HackathonTrackId = 'crypto-build') => {
+    setJoinTrack(track);
+    setPortalMode('user');
+    setActiveTab('join-hackathon');
+    setShowWelcomePopup(false);
+  };
+
+  const handleSubmitApplication = (app: HackathonApplication) => {
+    setApplications((prev) => {
+      const next = [app, ...prev];
+      saveStored(STORAGE_KEYS.applications, next);
+      return next;
+    });
+  };
   const [backendConfig, setBackendConfig] = useState<BackendConfig>(() =>
     loadStored(STORAGE_KEYS.backend, DEFAULT_BACKEND_CONFIG),
   );
@@ -328,6 +351,17 @@ export const App: React.FC = () => {
                 onUpdateNetworkathon={handleUpdateNetworkathon}
                 onUpdateWars={handleUpdateWars}
                 onBoostCommunityPoints={handleBoostCommunityPoints}
+                onOpenJoinPage={openJoinPage}
+              />
+            )}
+
+            {activeTab === 'join-hackathon' && (
+              <HackathonJoinView
+                userProfile={userProfile}
+                initialTrack={joinTrack}
+                applications={applications}
+                onSubmitApplication={handleSubmitApplication}
+                onNavigateTab={setActiveTab}
               />
             )}
 
@@ -512,6 +546,14 @@ export const App: React.FC = () => {
                   className="px-4 py-2.5 rounded-xl bg-[#182822] hover:bg-[#1E332B] text-xs font-semibold text-[#94A89F] hover:text-[#F1F5F2] transition-colors cursor-pointer"
                 >
                   Continue to Site
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openJoinPage('crypto-build')}
+                  className="px-4 py-2.5 rounded-xl bg-[#0B1210] border border-[#16A36A]/50 hover:border-[#16A36A] text-[#A3E6C1] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <span>Join &amp; Register</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"

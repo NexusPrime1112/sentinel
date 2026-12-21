@@ -54,6 +54,10 @@ const TAB_TITLES: Record<NavTab, { title: string; subtitle: string }> = {
     title: 'Hackathons & Community Wars',
     subtitle: 'Claim daily points, compete in rank-matched Wars & win rewards',
   },
+  'join-hackathon': {
+    title: 'Join & Register — Hackathons',
+    subtitle: 'Apply with 0 funds — bring your idea & team, we provide funding & promotion',
+  },
   about: {
     title: 'About Sentinel',
     subtitle: 'How the decentralized network, roles, teams & rewards work',
