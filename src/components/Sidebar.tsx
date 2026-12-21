@@ -12,13 +12,13 @@ import {
   Lock,
   Megaphone,
   Settings,
-  ShieldCheck,
   Trophy,
   User,
   Users,
   X,
 } from 'lucide-react';
 import { NavTab, NodeStatus, PortalMode } from '../types/sentinel';
+import { SentinelLogo } from './SentinelLogo';
 
 interface SidebarProps {
   portalMode: PortalMode;
@@ -28,6 +28,7 @@ interface SidebarProps {
   nodeStatus: NodeStatus;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  unreadAnnouncements: number;
 }
 
 interface NavItem {
@@ -35,10 +36,11 @@ interface NavItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
+  dot?: boolean;
 }
 
 const USER_NAV: NavItem[] = [
-  { id: 'communities', label: 'Community', icon: Users },
+  { id: 'communities', label: 'Community', icon: Users, dot: true },
   { id: 'teams', label: 'Teams', icon: Briefcase },
   { id: 'hackathons', label: 'Hackathons & Wars', icon: Trophy, badge: 'Live' },
   { id: 'opportunities', label: 'Earn & Opportunities', icon: Coins },
@@ -72,10 +74,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   nodeStatus,
   mobileOpen,
   onCloseMobile,
+  unreadAnnouncements,
 }) => {
   const renderNavGroup = (title: string, items: NavItem[]) => (
     <div className="mb-5">
-      <div className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-500/60">
         {title}
       </div>
       <nav className="space-y-1">
@@ -90,31 +93,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onSelectTab(item.id);
                 onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
+                  ? 'bg-[#16A36A]/15 text-[#A3E6C1] border border-[#16A36A]/40 shadow-xs'
+                  : 'text-[#94A89F] hover:text-[#F1F5F2] hover:bg-[#121E19] border border-transparent'
               }`}
             >
               <span className="flex items-center gap-2.5">
                 <Icon
                   className={`w-4 h-4 ${
-                    isActive ? 'text-indigo-600' : 'text-slate-400'
+                    isActive ? 'text-[#16A36A]' : 'text-[#6E857B]'
                   }`}
                 />
-                {item.label}
+                <span>{item.label}</span>
               </span>
-              {item.badge && (
-                <span
-                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                    isActive
-                      ? 'bg-indigo-100 text-indigo-700'
-                      : 'bg-slate-100 text-slate-500'
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
+              <span className="flex items-center gap-1.5">
+                {item.dot && unreadAnnouncements > 0 && (
+                  <span className="w-2 h-2 rounded-full bg-[#16A36A] animate-pulse" />
+                )}
+                {item.badge && (
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
+                      isActive
+                        ? 'bg-[#16A36A]/25 text-[#A3E6C1]'
+                        : 'bg-[#121E19] text-[#94A89F] border border-[#1E332B]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}
@@ -124,10 +132,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const statusColor =
     nodeStatus === 'active'
-      ? 'bg-emerald-500'
+      ? 'bg-[#16A36A]'
       : nodeStatus === 'syncing'
-        ? 'bg-amber-500'
-        : 'bg-slate-400';
+        ? 'bg-amber-400'
+        : 'bg-slate-500';
 
   const statusText =
     nodeStatus === 'active'
@@ -137,17 +145,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         : 'Paused';
 
   const content = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200 w-64 select-none">
-      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 shrink-0">
+    <div className="flex flex-col h-full bg-[#0E1713] border-r border-[#1E332B] w-64 select-none">
+      {/* Brand Header */}
+      <div className="h-16 px-4 flex items-center justify-between border-b border-[#1E332B] shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center shadow-xs">
-            <ShieldCheck className="w-4 h-4 text-white" />
-          </div>
+          <SentinelLogo className="w-8 h-8 shrink-0" />
           <div>
-            <div className="text-sm font-bold tracking-tight text-slate-900 leading-none">
+            <div className="text-sm font-bold tracking-tight text-[#F1F5F2] leading-none">
               SENTINEL
             </div>
-            <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+            <div className="text-[11px] font-mono text-[#A3E6C1]/70 mt-0.5">
               {portalMode === 'user' ? 'User Workspace' : 'Admin Console'}
             </div>
           </div>
@@ -155,22 +162,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onCloseMobile}
-          className="lg:hidden p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+          className="lg:hidden p-1.5 rounded-md text-[#94A89F] hover:text-[#F1F5F2] hover:bg-[#121E19]"
           aria-label="Close navigation"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
+      {/* Portal Switcher */}
       <div className="px-3 pt-4 pb-2">
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200/80">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#0B1210] border border-[#1E332B]">
           <button
             type="button"
             onClick={() => onChangePortal('user')}
-            className={`py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+            className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               portalMode === 'user'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-[#16A36A] text-[#0B1210] shadow-xs'
+                : 'text-[#94A89F] hover:text-[#F1F5F2]'
             }`}
           >
             User Portal
@@ -178,10 +186,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => onChangePortal('admin')}
-            className={`py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+            className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               portalMode === 'admin'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-[#16A36A] text-[#0B1210] shadow-xs'
+                : 'text-[#94A89F] hover:text-[#F1F5F2]'
             }`}
           >
             Admin Console
@@ -189,6 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
+      {/* Navigation Sections */}
       <div className="flex-1 overflow-y-auto px-3 py-3">
         {portalMode === 'user' ? (
           <>
@@ -203,20 +212,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      <div className="p-3 border-t border-slate-200 shrink-0">
-        <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
+      {/* Footer Edge Pill */}
+      <div className="p-3 border-t border-[#1E332B] shrink-0">
+        <div className="rounded-xl bg-[#121E19] border border-[#1E332B] p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-600">
+            <span className="text-xs font-medium text-[#94A89F]">
               Edge Network
             </span>
-            <span className="flex items-center gap-1.5 text-[11px] font-mono text-slate-700">
+            <span className="flex items-center gap-1.5 text-[11px] font-mono text-[#F1F5F2]">
               <span className={`w-2 h-2 rounded-full ${statusColor}`} />
               {statusText}
             </span>
           </div>
-          <div className="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-            <span>Cloudflare</span>
-            <span className="text-emerald-600 font-medium">Operational</span>
+          <div className="mt-2 pt-2 border-t border-[#1E332B] flex items-center justify-between text-[11px] text-[#6E857B] font-mono">
+            <span>Mesh Protocol</span>
+            <span className="text-[#A3E6C1] font-medium">Operational</span>
           </div>
         </div>
       </div>
@@ -232,7 +242,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
           <div className="relative z-10">{content}</div>

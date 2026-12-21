@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { Check, Copy, KeyRound, Shield, Trophy, User } from 'lucide-react';
+import {
+  Award,
+  Check,
+  Clock,
+  Copy,
+  Flame,
+  KeyRound,
+  Shield,
+  Sparkles,
+  Trophy,
+  User,
+} from 'lucide-react';
 import { Community, NetworkathonState, UserProfile } from '../../types/sentinel';
 
 interface ProfileViewProps {
@@ -10,10 +21,34 @@ interface ProfileViewProps {
 }
 
 const AVATAR_GRADIENTS = [
-  'from-indigo-600 to-blue-600',
-  'from-slate-800 to-slate-900',
-  'from-emerald-600 to-teal-600',
+  'from-[#16A36A] to-emerald-700',
+  'from-emerald-500 to-teal-700',
+  'from-sky-500 to-indigo-600',
   'from-amber-500 to-orange-600',
+];
+
+const ACHIEVEMENTS = [
+  {
+    id: 'ach-pioneer',
+    title: 'Networkathon Pioneer',
+    desc: 'Active participant in Networkathon 2026',
+    icon: Flame,
+    unlocked: true,
+  },
+  {
+    id: 'ach-builder',
+    title: 'Multi-Team Builder',
+    desc: 'Joined Global Teams to learn & earn',
+    icon: Sparkles,
+    unlocked: true,
+  },
+  {
+    id: 'ach-rank',
+    title: 'Rewards Eligible',
+    desc: 'Reached 100+ pts for Lucky Draw & Tiers',
+    icon: Award,
+    unlocked: true,
+  },
 ];
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -43,180 +78,252 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     }
   };
 
+  const progressPct = Math.min(100, Math.round((networkathon.points / 1000) * 100));
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {/* Identity Card */}
-      <div className="rounded-xl bg-white border border-slate-200 p-6 space-y-5 h-fit shadow-2xs">
-        <div className="flex items-center gap-3.5">
-          <div
-            className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${form.avatarColor} flex items-center justify-center text-lg font-bold text-white shrink-0`}
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Identity & Cover Card */}
+        <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] overflow-hidden h-fit shadow-sm">
+          <div className="h-24 bg-gradient-to-r from-[#16A36A]/30 via-[#121E19] to-emerald-900/40" />
+          <div className="p-6 -mt-10 space-y-5">
+            <div className="flex items-end gap-3.5">
+              <div
+                className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${form.avatarColor} border-4 border-[#121E19] flex items-center justify-center text-lg font-bold text-white shrink-0 shadow-md`}
+              >
+                {form.displayName.slice(0, 2).toUpperCase()}
+              </div>
+              <div className="min-w-0 pb-1">
+                <h2 className="text-base font-bold text-[#F1F5F2] truncate">
+                  {form.displayName}
+                </h2>
+                <div className="text-xs font-mono text-[#A3E6C1] truncate">
+                  {form.handle}
+                </div>
+              </div>
+            </div>
+
+            <p className="text-xs text-[#94A89F] leading-relaxed">{form.bio}</p>
+
+            {/* Points Progress Bar */}
+            <div className="p-3.5 rounded-xl bg-[#0B1210] border border-[#1E332B] space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#94A89F] flex items-center gap-1.5">
+                  <Trophy className="w-3.5 h-3.5 text-[#16A36A]" />
+                  Reputation &amp; Points
+                </span>
+                <span className="font-mono font-bold text-[#A3E6C1]">
+                  {networkathon.points.toLocaleString()} / 1,000 pts
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-[#182822] overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#16A36A] to-[#A3E6C1] transition-all duration-500"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-[#0B1210] border border-[#1E332B] space-y-2">
+              <div className="flex items-center justify-between text-[11px] text-[#6E857B]">
+                <span className="flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5 text-[#16A36A]" />
+                  Decentralized Identity
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyKey}
+                  className="text-[#A3E6C1] hover:text-white flex items-center gap-1 cursor-pointer"
+                >
+                  {copiedKey ? (
+                    <>
+                      <Check className="w-3 h-3 text-[#16A36A]" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <div className="text-xs font-mono text-[#F1F5F2]">
+                {form.identityKey}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B]">
+                <div className="text-[#6E857B]">Share Code</div>
+                <div className="text-xs font-mono font-semibold text-[#F1F5F2] mt-1 truncate">
+                  {networkathon.myShareCode}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B]">
+                <div className="text-[#6E857B]">Community</div>
+                <div className="text-xs font-semibold text-[#A3E6C1] mt-1 truncate">
+                  {communities.find((c) => c.joined)?.name ?? 'None'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Edit Form + Achievements + Activity Timeline */}
+        <div className="lg:col-span-2 space-y-6">
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-6 space-y-5"
           >
-            {form.displayName.slice(0, 2).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-base font-semibold text-slate-900 truncate">
-              {form.displayName}
-            </h2>
-            <div className="text-xs font-mono text-indigo-600 truncate">
-              {form.handle}
+            <div className="flex items-center gap-2 border-b border-[#1E332B] pb-4">
+              <User className="w-4 h-4 text-[#16A36A]" />
+              <h3 className="text-sm font-semibold text-[#F1F5F2]">
+                Profile &amp; Identity Settings
+              </h3>
             </div>
-          </div>
-        </div>
 
-        <p className="text-xs text-slate-600 leading-relaxed">{form.bio}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
+                  Display Name
+                </label>
+                <input
+                  type="text"
+                  value={form.displayName}
+                  onChange={(e) =>
+                    setForm({ ...form, displayName: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
+                />
+              </div>
 
-        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-          <div className="flex items-center justify-between text-[11px] text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-indigo-600" />
-              Decentralized Identity
-            </span>
-            <button
-              type="button"
-              onClick={handleCopyKey}
-              className="text-slate-700 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
-            >
-              {copiedKey ? (
-                <>
-                  <Check className="w-3 h-3 text-emerald-600" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3 h-3" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-          </div>
-          <div className="text-xs font-mono text-slate-900">
-            {form.identityKey}
-          </div>
-        </div>
+              <div>
+                <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
+                  Sentinel Handle
+                </label>
+                <input
+                  type="text"
+                  value={form.handle}
+                  onChange={(e) => setForm({ ...form, handle: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs font-mono text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
+                />
+              </div>
+            </div>
 
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200">
-            <div className="text-indigo-700 flex items-center gap-1">
-              <Trophy className="w-3.5 h-3.5" />
-              <span>Your Points</span>
+            <div>
+              <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
+                Bio
+              </label>
+              <textarea
+                rows={2}
+                value={form.bio}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
+              />
             </div>
-            <div className="text-lg font-mono font-bold text-indigo-900 mt-0.5">
-              {networkathon.points.toLocaleString()} pts
+
+            <div>
+              <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
+                Avatar Accent
+              </label>
+              <div className="flex items-center gap-2.5">
+                {AVATAR_GRADIENTS.map((grad) => (
+                  <button
+                    key={grad}
+                    type="button"
+                    onClick={() => setForm({ ...form, avatarColor: grad })}
+                    className={`w-8 h-8 rounded-lg bg-gradient-to-br ${grad} cursor-pointer ${
+                      form.avatarColor === grad
+                        ? 'ring-2 ring-[#A3E6C1] ring-offset-2 ring-offset-[#121E19]'
+                        : 'opacity-70 hover:opacity-100'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-slate-500">Share Code</div>
-            <div className="text-xs font-mono font-semibold text-slate-900 mt-1.5 truncate">
-              {networkathon.myShareCode}
+
+            <div className="flex items-center justify-between pt-2">
+              <span className="flex items-center gap-1.5 text-xs text-[#6E857B]">
+                <Shield className="w-3.5 h-3.5 text-[#16A36A]" />
+                Stored locally in browser WebStorage
+              </span>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-[#16A36A] hover:bg-[#19B577] text-[#0B1210] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              >
+                {saved ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Profile Saved</span>
+                  </>
+                ) : (
+                  <span>Save Profile</span>
+                )}
+              </button>
             </div>
-          </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-slate-500">Community</div>
-            <div className="text-xs font-semibold text-slate-900 mt-1.5 truncate">
-              {communities.find((c) => c.joined)?.name ?? 'None'}
+          </form>
+
+          {/* Achievement Badges & Activity Timeline */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-[#F1F5F2]">
+                Achievement Badges
+              </h3>
+              <div className="space-y-2.5">
+                {ACHIEVEMENTS.map((ach) => {
+                  const Icon = ach.icon;
+                  return (
+                    <div
+                      key={ach.id}
+                      className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B] flex items-center gap-3"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-[#16A36A]/20 text-[#A3E6C1] flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#F1F5F2]">
+                          {ach.title}
+                        </div>
+                        <div className="text-[11px] text-[#94A89F]">
+                          {ach.desc}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-slate-500">Wallet</div>
-            <div className="text-xs font-mono text-emerald-600 mt-1.5 truncate">
-              {form.walletAddress}
+
+            <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-[#F1F5F2] flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#16A36A]" />
+                <span>Recent Activity</span>
+              </h3>
+              <div className="space-y-2.5">
+                {networkathon.redeemedCodes.slice(0, 3).map((entry, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B] flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <div className="font-mono text-[#F1F5F2]">
+                        {entry.code}
+                      </div>
+                      <div className="text-[11px] text-[#6E857B]">
+                        {entry.date}
+                      </div>
+                    </div>
+                    <span className="font-mono font-semibold text-[#A3E6C1]">
+                      +{entry.pointsAwarded} pts
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Edit Profile Form */}
-      <form
-        onSubmit={handleSubmit}
-        className="lg:col-span-2 rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xs"
-      >
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-4">
-          <User className="w-4 h-4 text-indigo-600" />
-          <h3 className="text-sm font-semibold text-slate-900">
-            User Profile & Identity Settings
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1.5">
-              Display Name
-            </label>
-            <input
-              type="text"
-              value={form.displayName}
-              onChange={(e) =>
-                setForm({ ...form, displayName: e.target.value })
-              }
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1.5">
-              Sentinel Handle
-            </label>
-            <input
-              type="text"
-              value={form.handle}
-              onChange={(e) => setForm({ ...form, handle: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1.5">
-            Bio
-          </label>
-          <textarea
-            rows={3}
-            value={form.bio}
-            onChange={(e) => setForm({ ...form, bio: e.target.value })}
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1.5">
-            Avatar Accent
-          </label>
-          <div className="flex items-center gap-2.5">
-            {AVATAR_GRADIENTS.map((grad) => (
-              <button
-                key={grad}
-                type="button"
-                onClick={() => setForm({ ...form, avatarColor: grad })}
-                className={`w-8 h-8 rounded-lg bg-gradient-to-br ${grad} cursor-pointer ${
-                  form.avatarColor === grad
-                    ? 'ring-2 ring-slate-900 ring-offset-2 ring-offset-white'
-                    : 'opacity-70 hover:opacity-100'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between pt-2">
-          <span className="flex items-center gap-1.5 text-xs text-slate-500">
-            <Shield className="w-3.5 h-3.5 text-emerald-600" />
-            Stored locally in browser WebStorage
-          </span>
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-          >
-            {saved ? (
-              <>
-                <Check className="w-3.5 h-3.5" />
-                <span>Profile Saved</span>
-              </>
-            ) : (
-              <span>Save Profile</span>
-            )}
-          </button>
-        </div>
-      </form>
     </div>
   );
 };

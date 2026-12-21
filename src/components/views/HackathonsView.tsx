@@ -55,7 +55,6 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Community Owner War Challenge state
   const [showWarForm, setShowWarForm] = useState(false);
   const [warTitle, setWarTitle] = useState('');
   const [warTheme, setWarTheme] = useState('');
@@ -184,45 +183,45 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Current Live Hackathon — Networkathon */}
+      {/* Competition Banner — Networkathon 2026 */}
       {currentHackathon && (
-        <div className="rounded-xl bg-white border border-slate-200 p-6 shadow-2xs space-y-5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#121E19] via-[#132920] to-[#0E1713] border border-[#16A36A]/35 p-6 shadow-sm space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
               <img
                 src="./images/hero-networkathon.svg"
                 alt="Networkathon 2026"
-                className="hidden sm:block w-28 h-14 rounded-xl object-cover border border-slate-200 shrink-0 animate-float-slow"
+                className="hidden sm:block w-28 h-16 rounded-xl object-cover border border-[#1E332B] shrink-0 animate-float-slow"
               />
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#16A36A]/20 border border-[#16A36A]/40 text-[11px] font-semibold text-[#A3E6C1]">
+                    <span className="w-2 h-2 rounded-full bg-[#16A36A] animate-pulse" />
                     <Flame className="w-3.5 h-3.5" />
                     LIVE NOW
                   </span>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-700">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300">
                     Started by Baylight Community
                   </span>
-                  <span className="text-xs font-mono text-slate-500">
+                  <span className="text-xs font-mono text-[#94A89F]">
                     {currentHackathon.dates}
                   </span>
                 </div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-[#F1F5F2]">
                   {currentHackathon.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+                <p className="text-xs sm:text-sm text-[#94A89F] max-w-2xl">
                   {currentHackathon.subtitle}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-              <div className="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
-                <div className="text-[11px] font-medium text-indigo-700">
+              <div className="px-4 py-2.5 rounded-xl bg-[#0B1210] border border-[#16A36A]/40 text-center">
+                <div className="text-[11px] font-medium text-[#94A89F]">
                   Your Networkathon Score
                 </div>
-                <div className="text-xl font-mono font-bold text-indigo-900">
+                <div className="text-xl font-mono font-bold text-[#A3E6C1]">
                   {networkathon.points.toLocaleString()} pts
                 </div>
               </div>
@@ -231,7 +230,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSupportModal((v) => !v)}
-                  className="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                  className="px-4 py-3 rounded-xl bg-[#16A36A] hover:bg-[#19B577] text-[#0B1210] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
                   <HeartHandshake className="w-4 h-4" />
                   <span>Claim Daily Points</span>
@@ -240,36 +239,36 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowRewardsModal(true)}
-                  className="px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                  className="px-4 py-3 rounded-xl bg-[#0B1210] hover:bg-[#182822] border border-[#1E332B] text-[#A3E6C1] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Gift className="w-4 h-4" />
+                  <Gift className="w-4 h-4 text-[#16A36A]" />
                   <span>Rewards</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-[#1E332B]">
+            <div className="p-4 rounded-xl bg-[#0B1210] border border-[#1E332B] flex items-center justify-between gap-3">
               <div>
-                <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <div className="text-[11px] font-medium text-[#6E857B] uppercase tracking-wider">
                   Your Shareable Networkathon Code
                 </div>
-                <div className="text-base font-mono font-semibold text-slate-900 mt-0.5">
+                <div className="text-base font-mono font-semibold text-[#F1F5F2] mt-0.5">
                   {networkathon.myShareCode}
                 </div>
-                <div className="text-[11px] text-slate-500 mt-0.5">
+                <div className="text-[11px] text-[#94A89F] mt-0.5">
                   Every member point also adds to your community’s Rank Points!
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleCopyMyCode}
-                className="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#121E19] hover:bg-[#182822] border border-[#1E332B] text-xs font-medium text-[#A3E6C1] flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 {copiedCode ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <Check className="w-3.5 h-3.5 text-[#16A36A]" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -281,15 +280,15 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
               </button>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+            <div className="p-4 rounded-xl bg-[#0B1210] border border-[#1E332B] flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-800">
+                <span className="text-xs font-semibold text-[#F1F5F2]">
                   Daily Support Code Points Rules
                 </span>
                 <button
                   type="button"
                   onClick={handleToggleAccountType}
-                  className="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                  className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#121E19] border border-[#1E332B] text-[#A3E6C1] hover:border-[#16A36A] cursor-pointer"
                 >
                   Mode:{' '}
                   {networkathon.isRegisteredUser
@@ -298,15 +297,15 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2 rounded-lg bg-white border border-slate-200">
-                  <div className="text-slate-500">Unregistered User</div>
-                  <div className="font-mono font-semibold text-slate-800">
+                <div className="p-2 rounded-lg bg-[#121E19] border border-[#1E332B]">
+                  <div className="text-[#94A89F]">Unregistered User</div>
+                  <div className="font-mono font-semibold text-[#F1F5F2]">
                     +5 Points / code
                   </div>
                 </div>
-                <div className="p-2 rounded-lg bg-white border border-indigo-200">
-                  <div className="text-indigo-600">Registered User</div>
-                  <div className="font-mono font-semibold text-indigo-900">
+                <div className="p-2 rounded-lg bg-[#121E19] border border-[#16A36A]/40">
+                  <div className="text-[#A3E6C1]">Registered User</div>
+                  <div className="font-mono font-semibold text-[#F1F5F2]">
                     +100 Points / code
                   </div>
                 </div>
@@ -317,17 +316,17 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
           {showSupportModal && (
             <form
               onSubmit={handleRedeemCode}
-              className="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3"
+              className="p-4 rounded-xl bg-[#0B1210] border border-[#16A36A]/40 space-y-3"
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <Ticket className="w-4 h-4 text-indigo-600" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#F1F5F2]">
+                  <Ticket className="w-4 h-4 text-[#16A36A]" />
                   <span>
                     Claim Daily Points — Enter Member Code (1 code/day ·{' '}
                     {networkathon.isRegisteredUser ? '+100 pts' : '+5 pts'})
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-slate-500">
+                <span className="text-[11px] font-mono text-[#A3E6C1]">
                   {alreadyRedeemedToday ? 'Used today' : '1 remaining today'}
                 </span>
               </div>
@@ -339,12 +338,12 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                   disabled={alreadyRedeemedToday}
                   onChange={(e) => setCodeInput(e.target.value)}
                   placeholder="Enter member code (e.g. NET-SAM-9921)"
-                  className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-900 disabled:opacity-60 focus:outline-none focus:border-indigo-500"
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#121E19] border border-[#1E332B] text-xs font-mono text-[#F1F5F2] disabled:opacity-60 focus:outline-none focus:border-[#16A36A]"
                 />
                 <button
                   type="submit"
                   disabled={alreadyRedeemedToday}
-                  className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#16A36A] hover:bg-[#19B577] disabled:bg-[#1E332B] text-[#0B1210] text-xs font-semibold cursor-pointer"
                 >
                   {alreadyRedeemedToday ? 'Redeemed Today' : 'Submit Code'}
                 </button>
@@ -354,8 +353,8 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                 <div
                   className={`text-xs font-medium ${
                     feedback.type === 'success'
-                      ? 'text-emerald-700'
-                      : 'text-rose-600'
+                      ? 'text-[#A3E6C1]'
+                      : 'text-rose-400'
                   }`}
                 >
                   {feedback.text}
@@ -366,24 +365,30 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
         </div>
       )}
 
-      {/* Community Ranks & Secret Annual Rewards */}
-      <div className="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs space-y-4">
+      {/* Community Leaderboard with Avatars & Secret Annual Rewards */}
+      <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Crown className="w-4 h-4 text-amber-600" />
+            <Crown className="w-4 h-4 text-amber-400" />
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
-                Community Ranks & Annual Secret Rewards
+              <h3 className="text-sm font-semibold text-[#F1F5F2]">
+                Community Ranks &amp; Annual Secret Rewards
               </h3>
-              <p className="text-xs text-slate-500">
-                Hackathons decide community ranks — more member points = higher
-                community rank. Top-ranked communities unlock{' '}
-                <strong>Annual Secret Rewards</strong> & can{' '}
-                <strong>arrange their own Hackathon Events</strong>.
+              <p className="text-xs text-[#94A89F]">
+                More member points = higher community rank. Top-ranked
+                communities unlock{' '}
+                <strong className="text-[#A3E6C1]">
+                  Annual Secret Rewards
+                </strong>{' '}
+                &amp; can{' '}
+                <strong className="text-[#A3E6C1]">
+                  arrange Hackathon Events
+                </strong>
+                .
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300">
             <Lock className="w-3 h-3" />
             Yearly Secret Rewards
           </span>
@@ -396,20 +401,27 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
             return (
               <div
                 key={comm.id}
-                className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
+                className="p-4 rounded-xl bg-[#0B1210] border border-[#1E332B] hover:border-[#16A36A]/50 transition-colors space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-mono font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#16A36A]/20 border border-[#16A36A]/40 text-[#A3E6C1] text-[11px] font-mono font-semibold">
                     Rank #{rankNum}
                   </span>
-                  <span className="text-xs font-mono font-bold text-indigo-700">
+                  <span className="text-xs font-mono font-bold text-[#A3E6C1]">
                     {comm.communityPoints.toLocaleString()} pts
                   </span>
                 </div>
-                <div className="text-sm font-semibold text-slate-900">
-                  {comm.name}
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={`w-8 h-8 rounded-lg bg-gradient-to-br ${comm.accentColor} flex items-center justify-center text-xs font-bold text-white shrink-0`}
+                  >
+                    {comm.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="text-sm font-semibold text-[#F1F5F2]">
+                    {comm.name}
+                  </div>
                 </div>
-                <div className="text-[11px] text-slate-600">
+                <div className="text-[11px] text-[#94A89F]">
                   {isHighRank
                     ? 'Eligible: Secret Annual Rewards + Can Host Hackathons'
                     : 'Earn more member points to unlock Hackathon Hosting'}
@@ -422,16 +434,16 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
 
       {/* Rewards & Upcoming Hackathons Modal */}
       {showRewardsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-6 space-y-5 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#121E19] border border-[#1E332B] p-6 space-y-5 shadow-2xl animate-pop-in">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-[#F1F5F2]">
                   Rewards Gateway &amp; Upcoming Hackathons
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#94A89F] mt-0.5">
                   Your Balance:{' '}
-                  <strong className="text-indigo-700 font-mono">
+                  <strong className="text-[#A3E6C1] font-mono">
                     {networkathon.points.toLocaleString()} pts
                   </strong>{' '}
                   · More points &amp; followers unlock bigger rewards!
@@ -440,47 +452,55 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowRewardsModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#94A89F] hover:text-[#F1F5F2] hover:bg-[#182822] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Upcoming Hackathon Announcements */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+              <div className="p-4 rounded-xl bg-[#0B1210] border border-[#16A36A]/40 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                    <Megaphone className="w-4 h-4 text-indigo-600" />
+                  <span className="text-xs font-bold text-[#F1F5F2] flex items-center gap-1.5">
+                    <Megaphone className="w-4 h-4 text-[#16A36A]" />
                     <span>Next Hackathon — Earn via Posts</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-semibold text-indigo-700">
+                  <span className="px-2 py-0.5 rounded-full bg-[#16A36A]/20 text-[10px] font-mono font-semibold text-[#A3E6C1]">
                     Jan 5th
                   </span>
                 </div>
-                <p className="text-xs text-indigo-950/80 leading-relaxed">
+                <p className="text-xs text-[#94A89F] leading-relaxed">
                   Announcing on <strong>January 5th</strong> for all communities
                   and members: earn directly via posts!{' '}
-                  <strong>Just 100 followers needed</strong> — join now and
-                  earn; <strong>more followers = more rewards</strong>!
+                  <strong className="text-[#F1F5F2]">
+                    Just 100 followers needed
+                  </strong>{' '}
+                  — join now and earn;{' '}
+                  <strong className="text-[#A3E6C1]">
+                    more followers = more rewards
+                  </strong>
+                  !
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <div className="p-4 rounded-xl bg-[#0B1210] border border-emerald-500/40 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                    <Trophy className="w-4 h-4 text-emerald-600" />
+                  <span className="text-xs font-bold text-[#F1F5F2] flex items-center gap-1.5">
+                    <Trophy className="w-4 h-4 text-emerald-400" />
                     <span>Crypto Build in Public Hackathon</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-white border border-emerald-200 text-[10px] font-mono font-semibold text-emerald-700">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-[10px] font-mono font-semibold text-emerald-300">
                     0 Funds Needed
                   </span>
                 </div>
-                <p className="text-xs text-emerald-950/80 leading-relaxed">
+                <p className="text-xs text-[#94A89F] leading-relaxed">
                   Ever thought of launching your own crypto?{' '}
-                  <strong>Join &amp; register now!</strong> You just need an
-                  idea — we will support and promote you in every way.{' '}
-                  <strong>
+                  <strong className="text-[#F1F5F2]">
+                    Join &amp; register now!
+                  </strong>{' '}
+                  You just need an idea — we will support and promote you in
+                  every way.{' '}
+                  <strong className="text-[#A3E6C1]">
                     Best earning opportunity: apply even with 0 funds — we will
                     provide you! (team needed)
                   </strong>
@@ -488,26 +508,25 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
               </div>
             </div>
 
-            {/* Networkathon Rewards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {NETWORKATHON_REWARDS.map((rew) => (
                 <div
                   key={rew.id}
-                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5"
+                  className="p-4 rounded-xl bg-[#0B1210] border border-[#1E332B] space-y-1.5"
                 >
                   <div className="flex items-center justify-between text-[10px] font-mono">
-                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+                    <span className="px-2 py-0.5 rounded bg-[#121E19] border border-[#1E332B] text-[#94A89F]">
                       {rew.category}
                     </span>
-                    <span className="font-semibold text-indigo-600">
+                    <span className="font-semibold text-[#A3E6C1]">
                       {rew.requirement}
                     </span>
                   </div>
-                  <div className="text-sm font-semibold text-slate-900 flex items-center gap-1.5 pt-1">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <div className="text-sm font-semibold text-[#F1F5F2] flex items-center gap-1.5 pt-1">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span>{rew.title}</span>
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-[#94A89F] leading-relaxed">
                     {rew.detail}
                   </p>
                 </div>
@@ -517,18 +536,18 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
         </div>
       )}
 
-      {/* Community Wars (Owner-Initiated by Rank + Global Battles) */}
-      <div className="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs space-y-4">
+      {/* Community Wars (Owner-Initiated by Rank + Progress Bars) */}
+      <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Swords className="w-4 h-4 text-rose-600" />
+            <Swords className="w-4 h-4 text-rose-400" />
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-[#F1F5F2]">
                 Community Wars (Rank-Matched 1v1 Battles)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#94A89F]">
                 Community Owners can challenge another community according to
-                their rank to fight for War Points & Rank.
+                their rank to fight for War Points &amp; Rank.
               </p>
             </div>
           </div>
@@ -537,7 +556,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
             <button
               type="button"
               onClick={() => setShowWarForm((v) => !v)}
-              className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Challenge Community</span>
@@ -548,7 +567,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
         {showWarForm && myCommunity && (
           <form
             onSubmit={handleOwnerStartWar}
-            className="p-4 rounded-xl bg-rose-50/60 border border-rose-200 grid grid-cols-1 sm:grid-cols-4 gap-3"
+            className="p-4 rounded-xl bg-[#0B1210] border border-rose-500/30 grid grid-cols-1 sm:grid-cols-4 gap-3"
           >
             <input
               type="text"
@@ -556,19 +575,19 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
               value={warTitle}
               onChange={(e) => setWarTitle(e.target.value)}
               placeholder="War title (e.g. Rank Clash)"
-              className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-rose-500"
+              className="px-3 py-2 rounded-xl bg-[#121E19] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-rose-400"
             />
             <input
               type="text"
               value={warTheme}
               onChange={(e) => setWarTheme(e.target.value)}
               placeholder="Theme (e.g. Hackathon Sprint)"
-              className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-rose-500"
+              className="px-3 py-2 rounded-xl bg-[#121E19] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-rose-400"
             />
             <select
               value={opponentId || eligibleOpponents[0]?.id}
               onChange={(e) => setOpponentId(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-rose-500"
+              className="px-3 py-2 rounded-xl bg-[#121E19] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-rose-400"
             >
               {eligibleOpponents.map((opp) => (
                 <option key={opp.id} value={opp.id}>
@@ -578,7 +597,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
             </select>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer"
             >
               Start War
             </button>
@@ -592,40 +611,40 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
             return (
               <div
                 key={war.id}
-                className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
+                className="p-4 rounded-xl bg-[#0B1210] border border-[#1E332B] space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-[10px] font-mono font-semibold text-rose-700 uppercase">
+                  <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] font-mono font-semibold text-rose-300 uppercase">
                     {war.status} · {war.endsIn} left
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">
+                  <span className="text-[11px] font-mono text-[#94A89F]">
                     {war.prizePool}
                   </span>
                 </div>
 
                 <div>
-                  <div className="text-sm font-semibold text-slate-900">
+                  <div className="text-sm font-semibold text-[#F1F5F2]">
                     {war.title}
                   </div>
-                  <div className="text-xs text-slate-500">{war.theme}</div>
+                  <div className="text-xs text-[#94A89F]">{war.theme}</div>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-indigo-700">
+                    <span className="text-[#A3E6C1]">
                       {war.communityAName} ({war.communityAScore})
                     </span>
-                    <span className="text-slate-700">
+                    <span className="text-[#F1F5F2]">
                       {war.communityBName} ({war.communityBScore})
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-slate-200 overflow-hidden flex">
+                  <div className="h-2.5 rounded-full bg-[#182822] overflow-hidden flex">
                     <div
-                      className="bg-indigo-600 h-full"
+                      className="bg-[#16A36A] h-full"
                       style={{ width: `${pctA}%` }}
                     />
                     <div
-                      className="bg-emerald-500 h-full"
+                      className="bg-sky-500 h-full"
                       style={{ width: `${100 - pctA}%` }}
                     />
                   </div>
@@ -637,15 +656,15 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
       </div>
 
       {/* Global Hackathons Directory */}
-      <div className="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs space-y-4">
+      <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-amber-500" />
-          <h3 className="text-sm font-semibold text-slate-900">
+          <Trophy className="w-4 h-4 text-amber-400" />
+          <h3 className="text-sm font-semibold text-[#F1F5F2]">
             Global Hackathons
           </h3>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-[#1E332B]">
           {hackathons.map((h) => (
             <div
               key={h.id}
@@ -653,29 +672,29 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-900">
+                  <span className="text-sm font-semibold text-[#F1F5F2]">
                     {h.title}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase ${
                       h.status === 'live'
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        ? 'bg-[#16A36A]/20 text-[#A3E6C1] border border-[#16A36A]/40'
                         : h.status === 'upcoming'
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                          : 'bg-slate-100 text-slate-600 border border-slate-200'
+                          ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                          : 'bg-[#182822] text-[#94A89F] border border-[#1E332B]'
                     }`}
                   >
                     {h.status}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">{h.subtitle}</p>
+                <p className="text-xs text-[#94A89F] mt-0.5">{h.subtitle}</p>
               </div>
               <div className="text-left sm:text-right shrink-0">
-                <div className="text-xs font-mono text-slate-700 flex items-center sm:justify-end gap-1">
-                  <Award className="w-3.5 h-3.5 text-amber-500" />
+                <div className="text-xs font-mono text-[#F1F5F2] flex items-center sm:justify-end gap-1">
+                  <Award className="w-3.5 h-3.5 text-amber-400" />
                   <span>{h.dates}</span>
                 </div>
-                <div className="text-[11px] text-slate-500 mt-0.5">
+                <div className="text-[11px] text-[#94A89F] mt-0.5">
                   {h.prizeSummary}
                 </div>
               </div>

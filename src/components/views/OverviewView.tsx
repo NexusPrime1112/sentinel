@@ -50,28 +50,28 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       value: nodeStatus === 'active' ? `${latest.throughputMbps} Mbps` : '0 Mbps',
       delta: nodeStatus === 'active' ? '+14.2% vs 1h avg' : 'Daemon paused',
       icon: Zap,
-      accent: 'text-indigo-600',
+      accent: 'text-[#16A36A]',
     },
     {
       label: 'Connected Peers',
       value: nodeStatus === 'active' ? `${latest.peers} / ${peers.length * 6}` : '0',
       delta: `${onlinePeers} core relays healthy`,
       icon: Globe,
-      accent: 'text-emerald-600',
+      accent: 'text-[#A3E6C1]',
     },
     {
       label: 'Edge Latency (p50)',
       value: nodeStatus === 'active' ? `${latest.latencyMs} ms` : '—',
-      delta: 'Cloudflare Anycast',
+      delta: 'Global Anycast',
       icon: Activity,
-      accent: 'text-blue-600',
+      accent: 'text-sky-400',
     },
     {
       label: 'Accrued Rewards',
       value: `${totalEarnedSNT.toFixed(2)} SNT`,
       delta: `Session ${formatDuration(sessionUptimeSeconds)}`,
       icon: Shield,
-      accent: 'text-amber-600',
+      accent: 'text-amber-400',
     },
   ];
 
@@ -83,71 +83,67 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           return (
             <div
               key={kpi.label}
-              className="rounded-xl bg-white border border-slate-200 p-4 hover:border-slate-300 transition-colors shadow-2xs"
+              className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-4 hover:border-[#16A36A]/50 transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-[#94A89F]">
                   {kpi.label}
                 </span>
                 <Icon className={`w-4 h-4 ${kpi.accent}`} />
               </div>
-              <div className="mt-2.5 text-2xl font-semibold tracking-tight text-slate-900 font-mono">
+              <div className="mt-2.5 text-2xl font-semibold tracking-tight text-[#F1F5F2] font-mono">
                 {kpi.value}
               </div>
-              <div className="mt-1 text-xs text-slate-500">{kpi.delta}</div>
+              <div className="mt-1 text-xs text-[#6E857B]">{kpi.delta}</div>
             </div>
           );
         })}
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+        <div className="xl:col-span-2 rounded-2xl bg-[#121E19] border border-[#1E332B] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-[#F1F5F2]">
                 Mesh Relay Throughput
               </h2>
-              <p className="text-xs text-slate-500">
-                Aggregated browser WebRTC & QUIC edge bandwidth (Mbps)
+              <p className="text-xs text-[#94A89F]">
+                Aggregated browser WebRTC &amp; QUIC edge bandwidth (Mbps)
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-600">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0B1210] border border-[#1E332B] text-[11px] font-mono text-[#A3E6C1]">
               Window: 45m live
             </span>
           </div>
           <TelemetryChart data={telemetry} />
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-5 flex flex-col justify-between shadow-2xs">
+        <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-[#F1F5F2]">
                 Sentinel Protocol Stack
               </h2>
-              <Cpu className="w-4 h-4 text-indigo-600" />
+              <Cpu className="w-4 h-4 text-[#16A36A]" />
             </div>
             <div className="space-y-2.5 text-xs">
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <span className="text-slate-500">Frontend Edge</span>
-                <span className="font-mono text-emerald-700 font-medium">
-                  Cloudflare Pages
+              <div className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B] flex items-center justify-between">
+                <span className="text-[#94A89F]">Frontend Hosting</span>
+                <span className="font-mono text-[#A3E6C1] font-medium">
+                  GitHub Pages
                 </span>
               </div>
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <span className="text-slate-500">Transport Layer</span>
-                <span className="font-mono text-slate-800">
-                  WebRTC + WSS
-                </span>
+              <div className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B] flex items-center justify-between">
+                <span className="text-[#94A89F]">Transport Layer</span>
+                <span className="font-mono text-[#F1F5F2]">WebRTC + WSS</span>
               </div>
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <span className="text-slate-500">Consensus Proofs</span>
-                <span className="font-mono text-slate-800">
-                  Ed25519 Signed
-                </span>
+              <div className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B] flex items-center justify-between">
+                <span className="text-[#94A89F]">Consensus Proofs</span>
+                <span className="font-mono text-[#F1F5F2]">Ed25519 Signed</span>
               </div>
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <span className="text-slate-500">Backend Sync</span>
-                <span className="font-mono text-indigo-600 font-medium">
+              <div className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B] flex items-center justify-between">
+                <span className="text-[#94A89F]">Backend Sync</span>
+                <span className="font-mono text-[#16A36A] font-medium">
                   GitHub Cluster Ready
                 </span>
               </div>
@@ -157,7 +153,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab('node')}
-            className="mt-5 w-full py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-medium text-slate-800 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="mt-5 w-full py-2.5 px-3 rounded-xl bg-[#0B1210] hover:bg-[#182822] border border-[#1E332B] text-xs font-medium text-[#F1F5F2] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>Inspect Browser Node</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -166,15 +162,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+        <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-[#F1F5F2]">
               Recent Epoch Settlements
             </h2>
             <button
               type="button"
               onClick={() => onNavigateTab('ledger')}
-              className="text-xs text-indigo-600 hover:text-indigo-700 font-medium cursor-pointer"
+              className="text-xs text-[#A3E6C1] hover:underline font-medium cursor-pointer"
             >
               View ledger
             </button>
@@ -182,31 +178,31 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-[#1E332B] text-[#6E857B]">
                   <th className="pb-2.5 font-medium">Epoch</th>
                   <th className="pb-2.5 font-medium">Bandwidth</th>
                   <th className="pb-2.5 font-medium">Reward</th>
                   <th className="pb-2.5 font-medium text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#1E332B]/70">
                 {epochs.slice(0, 4).map((ep) => (
-                  <tr key={ep.epoch} className="text-slate-700">
-                    <td className="py-2.5 font-mono text-slate-900">
+                  <tr key={ep.epoch} className="text-[#94A89F]">
+                    <td className="py-2.5 font-mono text-[#F1F5F2]">
                       #{ep.epoch}
                     </td>
                     <td className="py-2.5 font-mono">
                       {ep.bandwidthMB.toFixed(1)} MB
                     </td>
-                    <td className="py-2.5 font-mono text-emerald-700">
+                    <td className="py-2.5 font-mono text-[#A3E6C1]">
                       +{ep.rewardSNT.toFixed(2)} SNT
                     </td>
                     <td className="py-2.5 text-right">
                       <span
-                        className={`inline-flex px-2 py-0.5 rounded text-[11px] font-mono ${
+                        className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-mono ${
                           ep.status === 'finalized'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-amber-50 text-amber-700'
+                            ? 'bg-[#16A36A]/20 text-[#A3E6C1]'
+                            : 'bg-amber-500/15 text-amber-300'
                         }`}
                       >
                         {ep.status}
@@ -219,15 +215,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+        <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-[#F1F5F2]">
               Primary Edge Relays
             </h2>
             <button
               type="button"
               onClick={() => onNavigateTab('mesh')}
-              className="text-xs text-indigo-600 hover:text-indigo-700 font-medium cursor-pointer"
+              className="text-xs text-[#A3E6C1] hover:underline font-medium cursor-pointer"
             >
               Open topology
             </button>
@@ -236,30 +232,30 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {peers.slice(0, 4).map((peer) => (
               <div
                 key={peer.id}
-                className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"
+                className="flex items-center justify-between p-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B]"
               >
                 <div className="flex items-center gap-3">
                   <span
                     className={`w-2 h-2 rounded-full ${
                       peer.status === 'online'
-                        ? 'bg-emerald-500'
-                        : 'bg-amber-500'
+                        ? 'bg-[#16A36A]'
+                        : 'bg-amber-400'
                     }`}
                   />
                   <div>
-                    <div className="text-xs font-mono font-medium text-slate-900">
+                    <div className="text-xs font-mono font-medium text-[#F1F5F2]">
                       {peer.codename}
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-[#6E857B]">
                       {peer.region}
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-xs font-mono text-slate-800">
+                  <div className="text-xs font-mono text-[#A3E6C1]">
                     {peer.latencyMs} ms
                   </div>
-                  <div className="text-[11px] font-mono text-slate-500">
+                  <div className="text-[11px] font-mono text-[#6E857B]">
                     {peer.protocol}
                   </div>
                 </div>

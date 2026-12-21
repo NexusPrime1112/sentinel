@@ -31,27 +31,27 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     <div className="max-w-3xl space-y-6">
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xs"
+        className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-6 space-y-5"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div className="flex items-center justify-between border-b border-[#1E332B] pb-4">
           <div className="flex items-center gap-2.5">
-            <GitBranch className="w-4 h-4 text-indigo-600" />
+            <GitBranch className="w-4 h-4 text-[#16A36A]" />
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                GitHub Cluster & Cloudflare Edge IDs
+              <h2 className="text-sm font-semibold text-[#F1F5F2]">
+                GitHub Cluster &amp; Edge IDs
               </h2>
-              <p className="text-xs text-slate-500">
-                Configure your Sentinel backend repository & slot identifiers.
-                Saved locally in browser storage.
+              <p className="text-xs text-[#94A89F]">
+                Configure your Sentinel backend repository &amp; slot
+                identifiers. Saved locally in browser storage.
               </p>
             </div>
           </div>
-          <Cloud className="w-5 h-5 text-slate-400" />
+          <Cloud className="w-5 h-5 text-[#6E857B]" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1.5">
+            <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
               GitHub Owner / Org
             </label>
             <input
@@ -60,24 +60,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onChange={(e) =>
                 setForm({ ...form, githubOwner: e.target.value })
               }
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs font-mono text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1.5">
+            <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
               GitHub Backend Repository
             </label>
             <input
               type="text"
               value={form.githubRepo}
               onChange={(e) => setForm({ ...form, githubRepo: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs font-mono text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1.5">
+            <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
               Cluster Slot ID
             </label>
             <input
@@ -86,12 +86,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onChange={(e) =>
                 setForm({ ...form, clusterSlotId: e.target.value })
               }
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs font-mono text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1.5">
+            <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
               Shared Status Repo
             </label>
             <input
@@ -100,14 +100,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onChange={(e) =>
                 setForm({ ...form, sharedStatusRepo: e.target.value })
               }
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs font-mono text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1.5">
-            Cloudflare Frontend / Edge Endpoint
+          <label className="block text-xs font-medium text-[#94A89F] mb-1.5">
+            Frontend / Edge Endpoint
           </label>
           <input
             type="url"
@@ -115,7 +115,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             onChange={(e) =>
               setForm({ ...form, cloudflareEndpoint: e.target.value })
             }
-            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500"
+            className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs font-mono text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
           />
         </div>
 
@@ -123,7 +123,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-medium text-slate-700 flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-[#0B1210] hover:bg-[#182822] border border-[#1E332B] text-xs font-medium text-[#94A89F] flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Defaults</span>
@@ -131,7 +131,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#16A36A] hover:bg-[#19B577] text-[#0B1210] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             {saved ? (
               <>

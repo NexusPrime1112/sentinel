@@ -45,8 +45,8 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
       >
         <defs>
           <linearGradient id="sentinelArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="#16A36A" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#16A36A" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
@@ -60,7 +60,7 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
                 y1={y}
                 x2={width - padX}
                 y2={y}
-                stroke="#e2e8f0"
+                stroke="#1E332B"
                 strokeDasharray="3 3"
                 strokeWidth="1"
               />
@@ -68,7 +68,7 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
                 x={padX - 8}
                 y={y + 3}
                 textAnchor="end"
-                className="fill-slate-400 text-[10px] font-mono"
+                className="fill-[#6E857B] text-[10px] font-mono"
               >
                 {label}
               </text>
@@ -80,7 +80,7 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
         <path
           d={linePath}
           fill="none"
-          stroke="#4f46e5"
+          stroke="#16A36A"
           strokeWidth="2.25"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -92,7 +92,7 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
               cx={p.x}
               cy={p.y}
               r={idx === points.length - 1 ? 4 : 2.5}
-              className="fill-indigo-600 stroke-white"
+              className="fill-[#A3E6C1] stroke-[#121E19]"
               strokeWidth="1.5"
             />
             {idx % 2 === 0 && (
@@ -100,7 +100,7 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
                 x={p.x}
                 y={height - 6}
                 textAnchor="middle"
-                className="fill-slate-400 text-[10px] font-mono"
+                className="fill-[#6E857B] text-[10px] font-mono"
               >
                 {p.time}
               </text>

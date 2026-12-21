@@ -12,128 +12,177 @@ import {
 export const AboutView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="rounded-xl bg-white border border-slate-200 p-6 shadow-2xs">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0">
-            <BookOpen className="w-5 h-5 text-indigo-600" />
+      {/* Hero & Animated Network Visualization */}
+      <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+        <div className="lg:col-span-2 space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#16A36A]/15 border border-[#16A36A]/35 text-[11px] font-mono text-[#A3E6C1]">
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Sentinel Architecture &amp; Guide</span>
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              About Sentinel — How Everything Works
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              Sentinel is a browser-native decentralized community and edge
-              network. Users collaborate inside structured communities, join
-              specialized teams, compete in Community Wars & Networkathon, and
-              launch Movie & Game streaming portals — all delivered over
-              Cloudflare Pages with GitHub-backed cluster state.
-            </p>
-          </div>
+          <h2 className="text-lg font-bold text-[#F1F5F2]">
+            About Sentinel — How the Network Works
+          </h2>
+          <p className="text-xs sm:text-sm text-[#94A89F] leading-relaxed">
+            Sentinel is a browser-native decentralized community and edge
+            network. Users collaborate inside structured communities, join
+            multiple Global Teams, compete in Community Wars &amp; Networkathon,
+            and earn rewards together.
+          </p>
+        </div>
+
+        {/* Animated SVG Mesh Node Diagram */}
+        <div className="rounded-xl bg-[#0B1210] border border-[#1E332B] p-3">
+          <svg
+            viewBox="0 0 220 120"
+            className="w-full h-28"
+            role="img"
+            aria-label="Animated Sentinel network nodes"
+          >
+            <line
+              x1="40"
+              y1="60"
+              x2="110"
+              y2="30"
+              stroke="#1E332B"
+              strokeWidth="1.5"
+            />
+            <line
+              x1="40"
+              y1="60"
+              x2="110"
+              y2="90"
+              stroke="#1E332B"
+              strokeWidth="1.5"
+            />
+            <line
+              x1="110"
+              y1="30"
+              x2="180"
+              y2="60"
+              stroke="#16A36A"
+              strokeWidth="1.5"
+              strokeDasharray="4 3"
+            />
+            <line
+              x1="110"
+              y1="90"
+              x2="180"
+              y2="60"
+              stroke="#16A36A"
+              strokeWidth="1.5"
+              strokeDasharray="4 3"
+            />
+            <circle cx="40" cy="60" r="9" fill="#16A36A" fillOpacity="0.25" />
+            <circle cx="40" cy="60" r="4" fill="#A3E6C1" />
+            <circle cx="110" cy="30" r="9" fill="#16A36A" fillOpacity="0.25" />
+            <circle cx="110" cy="30" r="4" fill="#16A36A" />
+            <circle cx="110" cy="90" r="9" fill="#16A36A" fillOpacity="0.25" />
+            <circle cx="110" cy="90" r="4" fill="#16A36A" />
+            <circle cx="180" cy="60" r="11" fill="#16A36A" fillOpacity="0.3" />
+            <circle cx="180" cy="60" r="5" fill="#A3E6C1" />
+          </svg>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-2.5 shadow-2xs">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Users className="w-4 h-4 text-indigo-600" />
-            <span>1-Community Rule & Multi-Team Membership</span>
+        <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-2.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F2]">
+            <Users className="w-4 h-4 text-[#16A36A]" />
+            <span>1-Community Rule &amp; Multi-Team Membership</span>
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            <strong>One Community per Person:</strong> Every user can belong to
-            only <strong>1 community at a time</strong> to keep loyalty,
-            governance, and Community Wars fair. To join a new community, leave
-            your current one first.
+          <p className="text-xs text-[#94A89F] leading-relaxed">
+            <strong className="text-[#F1F5F2]">
+              One Community per Person:
+            </strong>{' '}
+            Every user belongs to only <strong>1 community</strong> at a time to
+            keep loyalty and Community Wars fair.
           </p>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            <strong>Multiple Teams Inside Your Community:</strong> Inside your
-            community, you can join <strong>multiple Teams</strong> (such as{' '}
-            <em>Technical Team</em>, <em>Media Team</em>, <em>Security Team</em>
-            , and <em>Growth Team</em>) to collaborate across projects.
+          <p className="text-xs text-[#94A89F] leading-relaxed">
+            <strong className="text-[#F1F5F2]">Multiple Global Teams:</strong>{' '}
+            Join multiple teams (<em>Growth &amp; Outreach</em>,{' '}
+            <em>Media Team</em>, <em>Technical Team</em>, <em>Design Team</em>,{' '}
+            <em>Security Team</em>) to learn and earn.
           </p>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-2.5 shadow-2xs">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Crown className="w-4 h-4 text-amber-600" />
-            <span>Role Hierarchy & Powers</span>
+        <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-2.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F2]">
+            <Crown className="w-4 h-4 text-amber-400" />
+            <span>Role Hierarchy &amp; Powers</span>
           </div>
-          <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed">
+          <ul className="text-xs text-[#94A89F] space-y-1.5 leading-relaxed">
             <li>
-              <strong>1. Platform Super-Admin:</strong> Pushes Global
-              Hackathons, launches Community Wars, and manages Cloudflare/GitHub
-              infrastructure.
+              <strong className="text-[#F1F5F2]">
+                1. Platform Super-Admin:
+              </strong>{' '}
+              Pushes Global Hackathons &amp; Announcements, verifies Global
+              Teams, and manages infrastructure.
             </li>
             <li>
-              <strong>2. Community Owner:</strong> Owns the community, appoints
-              Admins/Moderators, and manages invite codes.
+              <strong className="text-[#F1F5F2]">2. Community Owner:</strong>{' '}
+              Starts rank-matched Community Wars, appoints Admins/Moderators,
+              and manages invites.
             </li>
             <li>
-              <strong>3. Community Admin / Moderator:</strong> Creates channels
-              & teams, pins posts, and moderates/bans members.
+              <strong className="text-[#F1F5F2]">
+                3. Community Admin / Moderator:
+              </strong>{' '}
+              Creates channels, pins posts, and moderates members.
             </li>
             <li>
-              <strong>4. Member:</strong> Joins 1 community + multiple teams,
-              posts, enters 1 support code/day, and uses Streaming Gateways.
+              <strong className="text-[#F1F5F2]">4. Member:</strong> Joins 1
+              community + multiple teams, claims daily points, and competes.
             </li>
           </ul>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-2.5 shadow-2xs">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Gift className="w-4 h-4 text-emerald-600" />
-            <span>Networkathon, Daily Codes & Rewards Gateway</span>
+        <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-2.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F2]">
+            <Gift className="w-4 h-4 text-[#16A36A]" />
+            <span>Networkathon, Daily Codes &amp; Rewards</span>
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            During <strong>Networkathon</strong>, every member receives a
-            unique shareable code. Every user can click{' '}
-            <strong>Claim Daily Points</strong> once per day:
+          <p className="text-xs text-[#94A89F] leading-relaxed">
+            During <strong className="text-[#F1F5F2]">Networkathon</strong>,
+            click <strong className="text-[#A3E6C1]">Claim Daily Points</strong>{' '}
+            once per day:
           </p>
-          <ul className="text-xs text-slate-600 space-y-1">
+          <ul className="text-xs text-[#94A89F] space-y-1">
             <li>
-              • <strong>Unregistered user</strong> enters code ={' '}
-              <strong>+5 points</strong>
+              • <strong className="text-[#F1F5F2]">Unregistered user</strong> ={' '}
+              <strong className="text-[#A3E6C1]">+5 points</strong>
             </li>
             <li>
-              • <strong>Registered user</strong> enters code ={' '}
-              <strong>+100 points</strong>
+              • <strong className="text-[#F1F5F2]">Registered user</strong> ={' '}
+              <strong className="text-[#A3E6C1]">+100 points</strong>
             </li>
           </ul>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Higher points unlock the <strong>Rewards Gateway</strong>: Claude
-            Pro, Cash Prizes, Sentinel Goodies, BigBasket Vouchers, 5 Lucky
-            Winners (₹5,000 vouchers), and Top 5 Starbucks Vouchers.
-          </p>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-2.5 shadow-2xs">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Swords className="w-4 h-4 text-rose-600" />
-            <span>Community Wars & Streaming Portals</span>
+        <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-2.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F2]">
+            <Swords className="w-4 h-4 text-rose-400" />
+            <span>Community Wars &amp; Secret Annual Rewards</span>
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            <strong>Community Wars & Ranks:</strong> Community Owners can
-            challenge other communities according to their rank to fight for
-            War Points. Member Networkathon points also increase Community
-            Points — and every year, top-ranked communities unlock{' '}
-            <strong>Secret Annual Rewards</strong> and the power to{' '}
-            <strong>arrange their own Hackathon Events</strong>.
-          </p>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            <strong>Teams & Learn-to-Earn Projects:</strong> Visit the{' '}
-            <strong>Teams</strong> tab to join multiple pre-existing teams
-            (Technical, Media, Design, Security, etc.) where upcoming team
-            projects will let you learn and earn together.
+          <p className="text-xs text-[#94A89F] leading-relaxed">
+            Community Owners challenge other communities by rank to fight for
+            War Points. Member Networkathon points boost Community Points —
+            top-ranked communities win{' '}
+            <strong className="text-[#A3E6C1]">Secret Annual Rewards</strong>{' '}
+            and can{' '}
+            <strong className="text-[#A3E6C1]">
+              arrange Hackathon Events
+            </strong>
+            .
           </p>
         </div>
       </div>
 
-      <div className="rounded-xl bg-slate-100 border border-slate-200 p-4 flex items-center justify-between text-xs text-slate-600">
+      <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-4 flex items-center justify-between text-xs text-[#94A89F]">
         <span className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-indigo-600" />
-          Frontend hosted on Cloudflare Pages · Backend state synced via GitHub
-          Cluster Slots
+          <ShieldCheck className="w-4 h-4 text-[#16A36A]" />
+          Security &amp; Transparency · Pure Browser Frontend on GitHub Pages
         </span>
-        <span className="flex items-center gap-1.5 font-mono text-slate-500">
+        <span className="flex items-center gap-1.5 font-mono text-[#6E857B]">
           <Layers className="w-3.5 h-3.5" />
           Sentinel v2.0
         </span>

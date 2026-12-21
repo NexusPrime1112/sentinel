@@ -21,7 +21,6 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
   onUpdateHackathons,
   onUpdateWars,
 }) => {
-  // Push Global Hackathon form
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
   const [dates, setDates] = useState('Jan 15 – Jan 30, 2027');
@@ -29,7 +28,6 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
     'Claude Pro, Cash Prizes, BigBasket & Starbucks Vouchers',
   );
 
-  // Push Community War form
   const [warTitle, setWarTitle] = useState('');
   const [warTheme, setWarTheme] = useState('');
   const [commAId, setCommAId] = useState(communities[0]?.id ?? '');
@@ -101,8 +99,8 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-center gap-3 text-xs text-amber-900">
-        <Lock className="w-4 h-4 text-amber-700 shrink-0" />
+      <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex items-center gap-3 text-xs text-amber-200">
+        <Lock className="w-4 h-4 text-amber-400 shrink-0" />
         <span>
           <strong>Admin-Only Publishing Console:</strong> Only the Platform
           Super-Admin can push new Global Hackathons and launch 1v1 Community
@@ -111,20 +109,19 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Push Global Hackathon */}
         <form
           onSubmit={handlePushHackathon}
-          className="rounded-xl bg-white border border-slate-200 p-5 space-y-4 shadow-2xs"
+          className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-4"
         >
-          <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-            <Trophy className="w-4 h-4 text-indigo-600" />
-            <h2 className="text-sm font-semibold text-slate-900">
+          <div className="flex items-center gap-2 border-b border-[#1E332B] pb-3">
+            <Trophy className="w-4 h-4 text-[#16A36A]" />
+            <h2 className="text-sm font-semibold text-[#F1F5F2]">
               Push Global Hackathon
             </h2>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-[#94A89F] mb-1">
               Hackathon Title
             </label>
             <input
@@ -133,12 +130,12 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Networkathon Season 2"
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-[#94A89F] mb-1">
               Description
             </label>
             <textarea
@@ -146,58 +143,57 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               placeholder="Theme, rules, and goals..."
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#94A89F] mb-1">
                 Dates
               </label>
               <input
                 type="text"
                 value={dates}
                 onChange={(e) => setDates(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#94A89F] mb-1">
                 Rewards Summary
               </label>
               <input
                 type="text"
                 value={prizeSummary}
                 onChange={(e) => setPrizeSummary(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-[#16A36A]"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-[#16A36A] hover:bg-[#19B577] text-[#0B1210] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Push Live to User Portal</span>
           </button>
         </form>
 
-        {/* Launch Community War */}
         <form
           onSubmit={handlePushWar}
-          className="rounded-xl bg-white border border-slate-200 p-5 space-y-4 shadow-2xs"
+          className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-4"
         >
-          <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-            <Swords className="w-4 h-4 text-rose-600" />
-            <h2 className="text-sm font-semibold text-slate-900">
+          <div className="flex items-center gap-2 border-b border-[#1E332B] pb-3">
+            <Swords className="w-4 h-4 text-rose-400" />
+            <h2 className="text-sm font-semibold text-[#F1F5F2]">
               Launch Community War (1v1)
             </h2>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-[#94A89F] mb-1">
               War Title
             </label>
             <input
@@ -206,19 +202,19 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
               value={warTitle}
               onChange={(e) => setWarTitle(e.target.value)}
               placeholder="e.g. Edge Speed Showdown"
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-rose-400"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#94A89F] mb-1">
                 Community A
               </label>
               <select
                 value={commAId}
                 onChange={(e) => setCommAId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-rose-400"
               >
                 {communities.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -228,13 +224,13 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#94A89F] mb-1">
                 Community B
               </label>
               <select
                 value={commBId}
                 onChange={(e) => setCommBId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-rose-400"
               >
                 {communities.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -247,7 +243,7 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#94A89F] mb-1">
                 Theme
               </label>
               <input
@@ -255,18 +251,18 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
                 value={warTheme}
                 onChange={(e) => setWarTheme(e.target.value)}
                 placeholder="UI / Media / Latency"
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-rose-400"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#94A89F] mb-1">
                 Prize Pool
               </label>
               <input
                 type="text"
                 value={warPrize}
                 onChange={(e) => setWarPrize(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] focus:outline-none focus:border-rose-400"
               />
             </div>
           </div>
@@ -274,7 +270,7 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
           <button
             type="submit"
             disabled={commAId === commBId}
-            className="w-full py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-[#1E332B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Swords className="w-4 h-4" />
             <span>Launch Community War</span>
@@ -282,28 +278,27 @@ export const AdminHackathonPushView: React.FC<AdminHackathonPushViewProps> = ({
         </form>
       </div>
 
-      {/* Manage Existing Hackathons */}
-      <div className="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
-        <h3 className="text-sm font-semibold text-slate-900 mb-3">
+      <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5">
+        <h3 className="text-sm font-semibold text-[#F1F5F2] mb-3">
           Published Hackathons Control
         </h3>
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-[#1E332B]">
           {hackathons.map((h) => (
             <div
               key={h.id}
               className="py-3 flex items-center justify-between gap-3 text-xs"
             >
               <div>
-                <div className="font-semibold text-slate-900">{h.title}</div>
-                <div className="text-slate-500">{h.dates}</div>
+                <div className="font-semibold text-[#F1F5F2]">{h.title}</div>
+                <div className="text-[#94A89F]">{h.dates}</div>
               </div>
               <button
                 type="button"
                 onClick={() => toggleHackathonStatus(h.id)}
-                className={`px-3 py-1 rounded-md font-mono font-medium cursor-pointer ${
+                className={`px-3 py-1 rounded-lg font-mono font-medium cursor-pointer ${
                   h.status === 'live'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-slate-100 text-slate-600 border border-slate-200'
+                    ? 'bg-[#16A36A]/20 text-[#A3E6C1] border border-[#16A36A]/40'
+                    : 'bg-[#182822] text-[#94A89F] border border-[#1E332B]'
                 }`}
               >
                 {h.status.toUpperCase()} (Toggle)
