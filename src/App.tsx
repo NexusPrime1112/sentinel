@@ -62,6 +62,7 @@ const STORAGE_KEYS = {
   networkathon: 'sentinel_networkathon_v1',
   applications: 'sentinel_hackathon_applications_v1',
   signedIn: 'sentinel_signed_in_v1',
+  users: 'sentinel_registered_users_v1',
 };
 
 function loadStored<T>(key: string, fallback: T): T {
@@ -125,27 +126,19 @@ export const App: React.FC = () => {
   const [isSignedIn, setIsSignedIn] = useState<boolean>(() =>
     loadStored(STORAGE_KEYS.signedIn, false),
   );
+  const [registeredUsers, setRegisteredUsers] = useState<UserProfile[]>(() =>
+    loadStored(STORAGE_KEYS.users, [DEFAULT_USER_PROFILE]),
+  );
   const [showAuthModal, setShowAuthModal] = useState<boolean>(() => !loadStored(STORAGE_KEYS.signedIn, false));
+  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
   const [authName, setAuthName] = useState('');
   const [authEmail, setAuthEmail] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
   const [joinTrack, setJoinTrack] = useState<HackathonTrackId>('crypto-build');
 
-  const handleAuthSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!authName.trim() || !authEmail.trim()) return;
-    const cleanHandle = `@${authName
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '.')
-      .replace(/^\.|\.$/g, '')}.snt`;
-    const nextProfile: UserProfile = {
-      ...userProfile,
-      displayName: authName.trim(),
-      email: authEmail.trim(),
-      handle: cleanHandle,
-    };
-    setUserProfile(nextProfile);
-    saveStored(STORAGE_KEYS.profile, nextProfile);
+  const completeSignIn = (profileToUse: UserProfile) => {
+    setUserProfile(profileToUse);
+    saveStored(STORAGE_KEYS.profile, profileToUse);
     const nextNet: NetworkathonState = {
       ...networkathon,
       isRegisteredUser: true,
@@ -154,7 +147,54 @@ export const App: React.FC = () => {
     saveStored(STORAGE_KEYS.networkathon, nextNet);
     setIsSignedIn(true);
     saveStored(STORAGE_KEYS.signedIn, true);
+    setAuthError(null);
     setShowAuthModal(false);
+  };
+
+  const handleAuthSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const emailClean = authEmail.trim().toLowerCase();
+    if (!emailClean) return;
+
+    const existing = registeredUsers.find(
+      (u) => u.email?.toLowerCase() === emailClean,
+    );
+
+    if (authMode === 'login') {
+      if (!existing) {
+        setAuthError('No account found for this email. Switch to Register to create one.');
+        return;
+      }
+      completeSignIn(existing);
+      return;
+    }
+
+    if (!authName.trim()) return;
+    if (existing) {
+      completeSignIn({ ...existing, displayName: authName.trim() });
+      return;
+    }
+
+    const cleanHandle = `@${authName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '.')
+      .replace(/^\.|\.$/g, '')}.snt`;
+    const newId = `SNT-${Math.random().toString(16).slice(2, 6).toUpperCase()}-${Math.random()
+      .toString(16)
+      .slice(2, 6)
+      .toUpperCase()}`;
+    const nextProfile: UserProfile = {
+      ...DEFAULT_USER_PROFILE,
+      displayName: authName.trim(),
+      email: authEmail.trim(),
+      handle: cleanHandle,
+      identityKey: newId,
+    };
+    const nextUsers = [nextProfile, ...registeredUsers];
+    setRegisteredUsers(nextUsers);
+    saveStored(STORAGE_KEYS.users, nextUsers);
+    completeSignIn(nextProfile);
   };
 
   const handleSignOut = () => {
@@ -660,42 +700,80 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Clean Login / Register Modal (Name + Email Only) */}
+      {/* Clean Login / Register Modal */}
       {showAuthModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xl animate-pop-in">
-            <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-slate-900">
-                  Sign In to Sentinel
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Enter your name &amp; email to register and earn +50 pts per support code.
-                </p>
+            <div className="p-6 border-b border-slate-200 bg-slate-50 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    {authMode === 'register'
+                      ? 'Create Sentinel Account'
+                      : 'Log In to Sentinel'}
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    {authMode === 'register'
+                      ? 'Register with Name & Email to earn +50 pts per support code.'
+                      : 'Existing users: log in with your registered email.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(false)}
+                  className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-900 cursor-pointer"
+                  aria-label="Continue as guest"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-900 cursor-pointer"
-                aria-label="Continue as guest"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('register');
+                    setAuthError(null);
+                  }}
+                  className={`py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                    authMode === 'register'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Register (New)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('login');
+                    setAuthError(null);
+                  }}
+                  className={`py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                    authMode === 'login'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Log In (Existing)
+                </button>
+              </div>
             </div>
             <form onSubmit={handleAuthSubmit} className="p-6 space-y-4">
-              <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-slate-900">
-                  Full Name *
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={authName}
-                  onChange={(e) => setAuthName(e.target.value)}
-                  placeholder="e.g. Alex Rivera"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
-                />
-              </label>
+              {authMode === 'register' && (
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-900">
+                    Full Name *
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    placeholder="e.g. Alex Rivera"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
+                  />
+                </label>
+              )}
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-slate-900">
                   Email Address *
@@ -705,12 +783,23 @@ export const App: React.FC = () => {
                   required
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder={
+                    authMode === 'login'
+                      ? 'e.g. alex@sentinel.network'
+                      : 'you@example.com'
+                  }
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
                 />
               </label>
+              {authError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                  {authError}
+                </div>
+              )}
               <p className="text-[11px] text-slate-500">
-                You can add your optional phone number, graduation year, and location later in Profile.
+                {authMode === 'register'
+                  ? 'Add optional phone, graduation passing year & location later in Profile.'
+                  : 'Demo existing user: alex@sentinel.network'}
               </p>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
@@ -724,7 +813,7 @@ export const App: React.FC = () => {
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
                 >
-                  Continue
+                  {authMode === 'register' ? 'Register' : 'Log In'}
                 </button>
               </div>
             </form>
