@@ -513,6 +513,23 @@ export const App: React.FC = () => {
                     <strong className="text-[#A3E6C1]">Just 100 followers needed</strong> — join now and
                     earn; <strong className="text-[#F1F5F2]">more followers = more rewards!</strong>
                   </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => openJoinPage('earn-posts')}
+                      className="px-2.5 py-1 rounded-lg bg-[#16A36A]/20 hover:bg-[#16A36A]/30 border border-[#16A36A]/40 text-[#A3E6C1] font-semibold cursor-pointer"
+                    >
+                      Join &amp; Register
+                    </button>
+                    <a
+                      href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-lg bg-[#121E19] border border-[#1E332B] text-[#F1F5F2] hover:border-[#16A36A]/40 font-semibold"
+                    >
+                      WhatsApp Channel
+                    </a>
+                  </div>
                 </div>
 
                 <div className="p-4 rounded-xl bg-[#0B1210] border border-[#1E332B] hover:border-[#16A36A]/50 space-y-2.5 hover:-translate-y-1 transition-all duration-200">
@@ -537,6 +554,13 @@ export const App: React.FC = () => {
                     </strong>
                   </p>
                   <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => openJoinPage('crypto-build')}
+                      className="px-2.5 py-1 rounded-lg bg-[#16A36A] hover:bg-[#19B577] text-[#0B1210] font-bold cursor-pointer"
+                    >
+                      Join &amp; Register
+                    </button>
                     <a
                       href="https://calendar.app.google/fRx5u6ByZirH3LsY6"
                       target="_blank"
@@ -544,14 +568,6 @@ export const App: React.FC = () => {
                       className="px-2.5 py-1 rounded-lg bg-[#121E19] border border-[#16A36A]/40 text-[#A3E6C1] hover:border-[#16A36A] font-semibold"
                     >
                       Jan 6, 2027 • 4:55–5:55 PM RSVP
-                    </a>
-                    <a
-                      href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded-lg bg-[#121E19] border border-[#1E332B] text-[#F1F5F2] hover:border-[#16A36A]/40 font-semibold"
-                    >
-                      Share &amp; Earn WhatsApp Channel
                     </a>
                   </div>
                 </div>
