@@ -31,6 +31,7 @@ import {
   INITIAL_NETWORKATHON,
   INITIAL_TELEMETRY,
   PEER_NODES,
+  SEEDED_USERS,
 } from './data/mockNetwork';
 import {
   AdminAnnouncement,
@@ -126,9 +127,22 @@ export const App: React.FC = () => {
   const [isSignedIn, setIsSignedIn] = useState<boolean>(() =>
     loadStored(STORAGE_KEYS.signedIn, false),
   );
-  const [registeredUsers, setRegisteredUsers] = useState<UserProfile[]>(() =>
-    loadStored(STORAGE_KEYS.users, [DEFAULT_USER_PROFILE]),
-  );
+  const [registeredUsers, setRegisteredUsers] = useState<UserProfile[]>(() => {
+    const stored = loadStored<UserProfile[]>(STORAGE_KEYS.users, []);
+    const merged = [...stored];
+    for (const seed of SEEDED_USERS) {
+      if (
+        !merged.some(
+          (u) =>
+            u.email?.toLowerCase() === seed.email?.toLowerCase() ||
+            u.identityKey === seed.identityKey,
+        )
+      ) {
+        merged.push(seed);
+      }
+    }
+    return merged;
+  });
   const [showAuthModal, setShowAuthModal] = useState<boolean>(() => !loadStored(STORAGE_KEYS.signedIn, false));
   const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
   const [authName, setAuthName] = useState('');
@@ -149,6 +163,7 @@ export const App: React.FC = () => {
     setIsSignedIn(true);
     saveStored(STORAGE_KEYS.signedIn, true);
     setAuthError(null);
+    setAuthPassword('');
     setShowAuthModal(false);
   };
 

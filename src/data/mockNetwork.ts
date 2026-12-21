@@ -30,6 +30,49 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   city: '',
 };
 
+export const SEEDED_USERS: UserProfile[] = [
+  DEFAULT_USER_PROFILE,
+  {
+    displayName: 'Elena Vance',
+    email: 'elena@sentinel.network',
+    handle: '@elena.snt',
+    bio: 'Community Leader on Sentinel.',
+    avatarColor: 'from-emerald-500 to-teal-700',
+    identityKey: 'SNT-4B19-77D2',
+    walletAddress: '0x4B1...77D2',
+    password: 'sentinel123',
+    graduationYear: '2025',
+    country: 'India',
+    city: 'Mumbai',
+  },
+  {
+    displayName: 'Marcus Chen',
+    email: 'marcus@sentinel.network',
+    handle: '@mchen.snt',
+    bio: 'Community Promoter on Sentinel.',
+    avatarColor: 'from-sky-500 to-indigo-600',
+    identityKey: 'SNT-9C02-31E8',
+    walletAddress: '0x9C0...31E8',
+    password: 'sentinel123',
+    graduationYear: '2027',
+    country: 'India',
+    city: 'Delhi',
+  },
+  {
+    displayName: 'Priya Nair',
+    email: 'priya@sentinel.network',
+    handle: '@priya.snt',
+    bio: 'Community Media Manager on Sentinel.',
+    avatarColor: 'from-amber-500 to-orange-600',
+    identityKey: 'SNT-2E71-65B0',
+    walletAddress: '0x2E7...65B0',
+    password: 'sentinel123',
+    graduationYear: '2026',
+    country: 'India',
+    city: 'Kochi',
+  },
+];
+
 export const INITIAL_NETWORKATHON: NetworkathonState = {
   myShareCode: 'NET-MERCER-8F3A',
   points: 350,
