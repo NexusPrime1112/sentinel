@@ -1,0 +1,528 @@
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, Megaphone, Sparkles, Trophy, X } from 'lucide-react';
+import { Sidebar } from './components/Sidebar';
+import { TopBar } from './components/TopBar';
+import { CommunityHubView } from './components/views/CommunityHubView';
+import { TeamsView } from './components/views/TeamsView';
+import { OpportunitiesView } from './components/views/OpportunitiesView';
+import { HackathonsView } from './components/views/HackathonsView';
+import { AboutView } from './components/views/AboutView';
+import { ProfileView } from './components/views/ProfileView';
+import { AdminHackathonPushView } from './components/views/AdminHackathonPushView';
+import { AdminGovernanceView } from './components/views/AdminGovernanceView';
+import { OverviewView } from './components/views/OverviewView';
+import { MeshView } from './components/views/MeshView';
+import { BrowserNodeView } from './components/views/BrowserNodeView';
+import { LedgerView } from './components/views/LedgerView';
+import { StreamingPortalView } from './components/views/StreamingPortalView';
+import { SettingsView } from './components/views/SettingsView';
+import {
+  DEFAULT_BACKEND_CONFIG,
+  DEFAULT_STREAM_TARGETS,
+  DEFAULT_USER_PROFILE,
+  EPOCH_HISTORY,
+  INITIAL_ANNOUNCEMENTS,
+  INITIAL_COMMUNITIES,
+  INITIAL_COMMUNITY_WARS,
+  INITIAL_GLOBAL_HACKATHONS,
+  INITIAL_GLOBAL_TEAMS,
+  INITIAL_NETWORKATHON,
+  INITIAL_TELEMETRY,
+  PEER_NODES,
+} from './data/mockNetwork';
+import {
+  AdminAnnouncement,
+  BackendConfig,
+  Community,
+  CommunityWar,
+  GlobalHackathon,
+  GlobalTeam,
+  NavTab,
+  NetworkathonState,
+  NodeStatus,
+  PortalMode,
+  StreamTarget,
+  TelemetryPoint,
+  UserProfile,
+} from './types/sentinel';
+
+const STORAGE_KEYS = {
+  backend: 'sentinel_backend_config_v1',
+  streams: 'sentinel_stream_targets_v1',
+  communities: 'sentinel_communities_v4',
+  teams: 'sentinel_global_teams_v1',
+  announcements: 'sentinel_announcements_v1',
+  profile: 'sentinel_user_profile_v1',
+  hackathons: 'sentinel_hackathons_v1',
+  wars: 'sentinel_wars_v1',
+  networkathon: 'sentinel_networkathon_v1',
+};
+
+function loadStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveStored<T>(key: string, value: T) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export const App: React.FC = () => {
+  const [portalMode, setPortalMode] = useState<PortalMode>('user');
+  const [activeTab, setActiveTab] = useState<NavTab>('communities');
+  const [showWelcomePopup, setShowWelcomePopup] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [nodeStatus, setNodeStatus] = useState<NodeStatus>('active');
+  const [telemetry, setTelemetry] =
+    useState<TelemetryPoint[]>(INITIAL_TELEMETRY);
+  const [sessionUptimeSeconds, setSessionUptimeSeconds] = useState(1420);
+  const [totalEarnedSNT, setTotalEarnedSNT] = useState(66.91);
+  const [logs, setLogs] = useState<string[]>([
+    '[12:45:01] Sentinel browser daemon initialized (Ed25519 key loaded)',
+    '[12:45:03] Connected to Cloudflare edge anycast gateway',
+    '[12:45:06] WebRTC mesh handshake verified with fra-edge-09 (14 ms)',
+    '[12:45:10] Epoch #4182 telemetry proof queued for settlement',
+  ]);
+
+  const [communities, setCommunities] = useState<Community[]>(() =>
+    loadStored(STORAGE_KEYS.communities, INITIAL_COMMUNITIES),
+  );
+  const [teams, setTeams] = useState<GlobalTeam[]>(() =>
+    loadStored(STORAGE_KEYS.teams, INITIAL_GLOBAL_TEAMS),
+  );
+  const [announcements, setAnnouncements] = useState<AdminAnnouncement[]>(() =>
+    loadStored(STORAGE_KEYS.announcements, INITIAL_ANNOUNCEMENTS),
+  );
+  const [userProfile, setUserProfile] = useState<UserProfile>(() =>
+    loadStored(STORAGE_KEYS.profile, DEFAULT_USER_PROFILE),
+  );
+  const [hackathons, setHackathons] = useState<GlobalHackathon[]>(() =>
+    loadStored(STORAGE_KEYS.hackathons, INITIAL_GLOBAL_HACKATHONS),
+  );
+  const [wars, setWars] = useState<CommunityWar[]>(() =>
+    loadStored(STORAGE_KEYS.wars, INITIAL_COMMUNITY_WARS),
+  );
+  const [networkathon, setNetworkathon] = useState<NetworkathonState>(() =>
+    loadStored(STORAGE_KEYS.networkathon, INITIAL_NETWORKATHON),
+  );
+  const [backendConfig, setBackendConfig] = useState<BackendConfig>(() =>
+    loadStored(STORAGE_KEYS.backend, DEFAULT_BACKEND_CONFIG),
+  );
+  const [streamTargets, setStreamTargets] = useState<StreamTarget[]>(() =>
+    loadStored(STORAGE_KEYS.streams, DEFAULT_STREAM_TARGETS),
+  );
+
+  useEffect(() => {
+    if (nodeStatus !== 'active') return;
+    const timer = setInterval(() => {
+      setSessionUptimeSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [nodeStatus]);
+
+  useEffect(() => {
+    if (nodeStatus !== 'active') return;
+
+    const pulse = setInterval(() => {
+      const now = new Date();
+      const label = `${String(now.getHours()).padStart(2, '0')}:${String(
+        now.getMinutes(),
+      ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+      setTelemetry((prev) => {
+        const last = prev[prev.length - 1];
+        const nextThroughput = Math.max(
+          110,
+          Math.min(
+            310,
+            last.throughputMbps + Math.round((Math.random() - 0.45) * 26),
+          ),
+        );
+        const nextLatency = Math.max(
+          12,
+          Math.min(38, last.latencyMs + Math.round((Math.random() - 0.5) * 4)),
+        );
+        const nextPeers = Math.max(
+          18,
+          Math.min(40, last.peers + Math.round((Math.random() - 0.5) * 3)),
+        );
+
+        return [
+          ...prev.slice(1),
+          {
+            time: label,
+            throughputMbps: nextThroughput,
+            latencyMs: nextLatency,
+            peers: nextPeers,
+          },
+        ];
+      });
+
+      setTotalEarnedSNT((prev) => prev + 0.02);
+      setLogs((prev) => [
+        ...prev.slice(-24),
+        `[${now.toTimeString().slice(0, 8)}] Verified relay heartbeat — mesh consensus OK`,
+      ]);
+    }, 4000);
+
+    return () => clearInterval(pulse);
+  }, [nodeStatus]);
+
+  const handleChangePortal = (mode: PortalMode) => {
+    setPortalMode(mode);
+    setActiveTab(mode === 'user' ? 'communities' : 'overview');
+  };
+
+  const handleToggleNode = () => {
+    if (nodeStatus === 'active') {
+      setNodeStatus('paused');
+      setLogs((prev) => [
+        ...prev.slice(-24),
+        '[daemon] Browser relay paused by operator',
+      ]);
+      return;
+    }
+
+    setNodeStatus('syncing');
+    setTimeout(() => {
+      setNodeStatus('active');
+      setLogs((prev) => [
+        ...prev.slice(-24),
+        '[daemon] Mesh re-synchronized — WebRTC relay active',
+      ]);
+    }, 700);
+  };
+
+  const handleUpdateCommunities = (next: Community[]) => {
+    setCommunities(next);
+    saveStored(STORAGE_KEYS.communities, next);
+  };
+
+  const handleUpdateTeams = (next: GlobalTeam[]) => {
+    setTeams(next);
+    saveStored(STORAGE_KEYS.teams, next);
+  };
+
+  const handleAddAnnouncement = (next: AdminAnnouncement) => {
+    const updated = [next, ...announcements];
+    setAnnouncements(updated);
+    saveStored(STORAGE_KEYS.announcements, updated);
+  };
+
+  const handleBoostCommunityPoints = (communityId: string, delta: number) => {
+    const next = communities.map((c) =>
+      c.id === communityId
+        ? { ...c, communityPoints: c.communityPoints + delta }
+        : c,
+    );
+    handleUpdateCommunities(next);
+  };
+
+  const handleSaveProfile = (next: UserProfile) => {
+    setUserProfile(next);
+    saveStored(STORAGE_KEYS.profile, next);
+  };
+
+  const handleUpdateHackathons = (next: GlobalHackathon[]) => {
+    setHackathons(next);
+    saveStored(STORAGE_KEYS.hackathons, next);
+  };
+
+  const handleUpdateWars = (next: CommunityWar[]) => {
+    setWars(next);
+    saveStored(STORAGE_KEYS.wars, next);
+  };
+
+  const handleUpdateNetworkathon = (next: NetworkathonState) => {
+    setNetworkathon(next);
+    saveStored(STORAGE_KEYS.networkathon, next);
+  };
+
+  const handleSaveBackend = (next: BackendConfig) => {
+    setBackendConfig(next);
+    saveStored(STORAGE_KEYS.backend, next);
+  };
+
+  const handleUpdateStreamUrl = (id: string, nextUrl: string) => {
+    const updated = streamTargets.map((item) =>
+      item.id === id ? { ...item, url: nextUrl } : item,
+    );
+    setStreamTargets(updated);
+    saveStored(STORAGE_KEYS.streams, updated);
+  };
+
+  return (
+    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+      <Sidebar
+        portalMode={portalMode}
+        onChangePortal={handleChangePortal}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        nodeStatus={nodeStatus}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <TopBar
+          portalMode={portalMode}
+          onChangePortal={handleChangePortal}
+          activeTab={activeTab}
+          nodeStatus={nodeStatus}
+          onToggleNode={handleToggleNode}
+          nodeFingerprint={userProfile.identityKey}
+          userPoints={networkathon.points}
+          backendConfig={backendConfig}
+          onOpenMobile={() => setMobileOpen(true)}
+        />
+
+        <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
+          <div key={activeTab} className="animate-fade-in">
+            {activeTab === 'communities' && (
+            <CommunityHubView
+              communities={communities}
+              announcements={announcements}
+              userProfile={userProfile}
+              onUpdateCommunities={handleUpdateCommunities}
+            />
+          )}
+
+          {activeTab === 'teams' && (
+            <TeamsView
+              teams={teams}
+              userProfile={userProfile}
+              portalMode={portalMode}
+              onUpdateTeams={handleUpdateTeams}
+            />
+          )}
+
+          {activeTab === 'opportunities' && (
+            <OpportunitiesView
+              networkathon={networkathon}
+              teams={teams}
+              onNavigateTab={setActiveTab}
+            />
+          )}
+
+          {activeTab === 'hackathons' && (
+            <HackathonsView
+              communities={communities}
+              userProfile={userProfile}
+              hackathons={hackathons}
+              wars={wars}
+              networkathon={networkathon}
+              onUpdateNetworkathon={handleUpdateNetworkathon}
+              onUpdateWars={handleUpdateWars}
+              onBoostCommunityPoints={handleBoostCommunityPoints}
+            />
+          )}
+
+          {activeTab === 'about' && <AboutView />}
+
+          {activeTab === 'profile' && (
+            <ProfileView
+              profile={userProfile}
+              communities={communities}
+              networkathon={networkathon}
+              onSaveProfile={handleSaveProfile}
+            />
+          )}
+
+          {activeTab === 'movies' && (
+            <StreamingPortalView
+              category="movie"
+              targets={streamTargets}
+              onUpdateTargetUrl={handleUpdateStreamUrl}
+            />
+          )}
+
+          {activeTab === 'games' && (
+            <StreamingPortalView
+              category="game"
+              targets={streamTargets}
+              onUpdateTargetUrl={handleUpdateStreamUrl}
+            />
+          )}
+
+          {activeTab === 'overview' && (
+            <OverviewView
+              nodeStatus={nodeStatus}
+              telemetry={telemetry}
+              peers={PEER_NODES}
+              epochs={EPOCH_HISTORY}
+              totalEarnedSNT={totalEarnedSNT}
+              sessionUptimeSeconds={sessionUptimeSeconds}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+            />
+          )}
+
+          {activeTab === 'admin-hackathons' && (
+            <AdminHackathonPushView
+              communities={communities}
+              hackathons={hackathons}
+              wars={wars}
+              onUpdateHackathons={handleUpdateHackathons}
+              onUpdateWars={handleUpdateWars}
+            />
+          )}
+
+          {activeTab === 'governance' && (
+            <AdminGovernanceView
+              communities={communities}
+              teams={teams}
+              announcements={announcements}
+              onUpdateCommunities={handleUpdateCommunities}
+              onUpdateTeams={handleUpdateTeams}
+              onAddAnnouncement={handleAddAnnouncement}
+            />
+          )}
+
+          {activeTab === 'mesh' && <MeshView peers={PEER_NODES} />}
+
+          {activeTab === 'node' && (
+            <BrowserNodeView
+              nodeStatus={nodeStatus}
+              nodeFingerprint={userProfile.identityKey}
+              logs={logs}
+            />
+          )}
+
+          {activeTab === 'ledger' && (
+            <LedgerView
+              epochs={EPOCH_HISTORY}
+              totalEarnedSNT={totalEarnedSNT}
+            />
+          )}
+
+          {activeTab === 'settings' && (
+            <SettingsView
+              config={backendConfig}
+              onSaveConfig={handleSaveBackend}
+            />
+          )}
+          </div>
+        </main>
+      </div>
+
+      {/* Direct On-Load / Reload Announcements Popup */}
+      {showWelcomePopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="w-full max-w-2xl rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xl animate-pop-in">
+            {/* Animated Gradient Hero Header */}
+            <div className="relative bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 animate-gradient-x p-6 text-white">
+              <button
+                type="button"
+                onClick={() => setShowWelcomePopup(false)}
+                className="absolute top-4 right-4 p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+                aria-label="Close popup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <img
+                  src="./images/hero-networkathon.svg"
+                  alt="Sentinel Hackathons"
+                  className="w-28 h-16 rounded-xl object-cover border border-white/30 shadow-md shrink-0 animate-float-slow"
+                />
+                <div className="space-y-1.5 pr-6">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[11px] font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-emerald-300 animate-ping" />
+                    <Sparkles className="w-3 h-3" />
+                    <span>UPCOMING HACKATHONS · JAN 5TH</span>
+                  </div>
+                  <h2 className="text-xl font-bold tracking-tight">
+                    New Earning Opportunities on Sentinel
+                  </h2>
+                  <p className="text-xs text-indigo-100">
+                    Join early, build your followers or launch your own crypto
+                    idea with full support.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="group p-4 rounded-xl bg-gradient-to-br from-indigo-50 to-white border border-indigo-200 space-y-2.5 hover:-translate-y-1 hover:shadow-md transition-all duration-200">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                      <span className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <Megaphone className="w-3.5 h-3.5" />
+                      </span>
+                      <span>Next Hackathon — Earn via Posts</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-[10px] font-mono font-semibold text-indigo-700 shrink-0">
+                      Jan 5th
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    Announcing on <strong>January 5th</strong> for all
+                    communities and members: earn directly via posts!{' '}
+                    <strong>Just 100 followers needed</strong> — join now and
+                    earn; <strong>more followers = more rewards!</strong>
+                  </p>
+                </div>
+
+                <div className="group p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200 space-y-2.5 hover:-translate-y-1 hover:shadow-md transition-all duration-200">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                      <span className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <Trophy className="w-3.5 h-3.5" />
+                      </span>
+                      <span>Crypto Build in Public Hackathon</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[10px] font-mono font-semibold text-emerald-700 shrink-0">
+                      0 Funds Needed
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    Ever thought of launching your own crypto?{' '}
+                    <strong>Join &amp; register now!</strong> You just need an
+                    idea — we will support and promote you in every way.{' '}
+                    <strong>
+                      Best earning opportunity: apply even with 0 funds — we will
+                      provide you! (team needed)
+                    </strong>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowWelcomePopup(false)}
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                >
+                  Continue to Site
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowWelcomePopup(false);
+                    setPortalMode('user');
+                    setActiveTab('hackathons');
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
+                >
+                  <span>Go to Hackathons &amp; Rewards</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;

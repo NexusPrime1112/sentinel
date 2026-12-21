@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bgvc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b0764"/>
+      <stop offset="50%" stop-color="#be185d"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bgvc)"/>
+  <circle cx="520" cy="90" r="140" fill="#f472b6" fill-opacity="0.2"/>
+  <rect x="44" y="44" width="96" height="28" rx="6" fill="#f472b6" fill-opacity="0.22" stroke="#f9a8d4" stroke-opacity="0.5"/>
+  <text x="92" y="63" text-anchor="middle" fill="#fbcfe8" font-family="Inter, sans-serif" font-size="13" font-weight="700">CLOUD PLAY</text>
+  <text x="44" y="210" fill="#ffffff" font-family="Inter, sans-serif" font-size="40" font-weight="800" letter-spacing="-1">GTA: VICE CITY</text>
+  <text x="44" y="246" fill="#fbcfe8" font-family="Inter, sans-serif" font-size="18" font-weight="500">1986 Neon Coast · Ocean Beach</text>
+  <text x="575" y="295" text-anchor="end" fill="#f9a8d4" fill-opacity="0.24" font-family="Inter, sans-serif" font-size="130" font-weight="900">VC</text>
+</svg>

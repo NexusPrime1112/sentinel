@@ -1,0 +1,199 @@
+export type PortalMode = 'user' | 'admin';
+
+export type NavTab =
+  | 'communities'
+  | 'teams'
+  | 'opportunities'
+  | 'hackathons'
+  | 'movies'
+  | 'games'
+  | 'about'
+  | 'profile'
+  | 'overview'
+  | 'admin-hackathons'
+  | 'governance'
+  | 'mesh'
+  | 'node'
+  | 'ledger'
+  | 'settings';
+
+export type NodeStatus = 'active' | 'paused' | 'syncing';
+
+export type CommunityRole = 'Owner' | 'Admin' | 'Moderator' | 'Member';
+
+export interface TeamOpportunityPost {
+  id: string;
+  authorName: string;
+  authorHandle: string;
+  content: string;
+  createdAtMs: number;
+  isAdminPinned?: boolean;
+}
+
+export interface GlobalTeam {
+  id: string;
+  name: string;
+  purpose: string;
+  status: 'verified' | 'unverified';
+  isActiveNow: boolean;
+  activeProjectNote?: string;
+  leadHandle: string;
+  memberHandles: string[];
+  opportunities: TeamOpportunityPost[];
+}
+
+export interface AdminAnnouncement {
+  id: string;
+  title: string;
+  message: string;
+  audience: 'All Communities' | 'All Members' | 'Team Leaders' | 'Community Owners';
+  createdAt: string;
+}
+
+export interface CommunityMember {
+  id: string;
+  displayName: string;
+  handle: string;
+  role: CommunityRole;
+  joinedAt: string;
+  status: 'online' | 'idle' | 'banned';
+  keyFingerprint: string;
+}
+
+export interface CommunityComment {
+  id: string;
+  authorName: string;
+  authorHandle: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  channelId: string;
+  authorName: string;
+  authorHandle: string;
+  authorRole: CommunityRole;
+  content: string;
+  createdAt: string;
+  likes: number;
+  likedByMe?: boolean;
+  pinned?: boolean;
+  comments: CommunityComment[];
+}
+
+export interface CommunityChannel {
+  id: string;
+  name: string;
+  topic: string;
+  isPrivate?: boolean;
+}
+
+export interface Community {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  description: string;
+  visibility: 'public' | 'private';
+  inviteCode: string;
+  accentColor: string;
+  joined: boolean;
+  rank: number;
+  communityPoints: number;
+  channels: CommunityChannel[];
+  members: CommunityMember[];
+  posts: CommunityPost[];
+}
+
+export interface CommunityWar {
+  id: string;
+  title: string;
+  theme: string;
+  communityAId: string;
+  communityAName: string;
+  communityAScore: number;
+  communityBId: string;
+  communityBName: string;
+  communityBScore: number;
+  endsIn: string;
+  prizePool: string;
+  status: 'live' | 'upcoming' | 'completed';
+}
+
+export interface GlobalHackathon {
+  id: string;
+  title: string;
+  subtitle: string;
+  isCurrent: boolean;
+  status: 'live' | 'upcoming' | 'ended';
+  dates: string;
+  prizeSummary: string;
+}
+
+export interface NetworkathonState {
+  myShareCode: string;
+  points: number;
+  isRegisteredUser: boolean;
+  lastCodeEnteredDate: string | null;
+  redeemedCodes: { code: string; pointsAwarded: number; date: string }[];
+}
+
+export interface UserProfile {
+  displayName: string;
+  handle: string;
+  bio: string;
+  avatarColor: string;
+  identityKey: string;
+  walletAddress: string;
+}
+
+export interface PeerNode {
+  id: string;
+  codename: string;
+  region: string;
+  countryCode: string;
+  protocol: 'WebRTC-Mesh' | 'QUIC-Relay' | 'WSS-Edge';
+  latencyMs: number;
+  uptimePct: number;
+  bandwidthMbps: number;
+  trustScore: number;
+  status: 'online' | 'degraded';
+  coordinates: { x: number; y: number };
+}
+
+export interface EpochRecord {
+  epoch: number;
+  timestamp: string;
+  packetsVerified: number;
+  bandwidthMB: number;
+  rewardSNT: number;
+  proofHash: string;
+  status: 'finalized' | 'pending';
+}
+
+export interface TelemetryPoint {
+  time: string;
+  throughputMbps: number;
+  latencyMs: number;
+  peers: number;
+}
+
+export interface StreamTarget {
+  id: string;
+  name: string;
+  category: 'movie' | 'game';
+  tagline: string;
+  url: string;
+  badge: string;
+  latencyHint: string;
+  protocolNote: string;
+}
+
+export interface BackendConfig {
+  githubOwner: string;
+  githubRepo: string;
+  clusterSlotId: string;
+  cloudflareEndpoint: string;
+  sharedStatusRepo: string;
+}
