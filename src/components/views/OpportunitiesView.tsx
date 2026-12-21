@@ -149,14 +149,25 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
               </strong>{' '}
               — more followers = more rewards.
             </p>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('join-hackathon')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A]/20 hover:bg-[#16A36A]/30 border border-[#16A36A]/40 text-[11px] font-semibold text-[#A3E6C1] cursor-pointer"
-            >
-              <span>Join &amp; Register</span>
-              <ArrowRight className="w-3 h-3" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('join-hackathon')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A]/20 hover:bg-[#16A36A]/30 border border-[#16A36A]/40 text-[11px] font-semibold text-[#A3E6C1] cursor-pointer"
+              >
+                <span>Join &amp; Register</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+              <a
+                href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121E19] hover:bg-[#182822] border border-[#1E332B] text-[11px] font-semibold text-[#F1F5F2]"
+              >
+                <span>WhatsApp Channel</span>
+                <ArrowRight className="w-3 h-3" />
+              </a>
+            </div>
           </div>
 
           <div className="p-4 rounded-xl bg-[#0B1210] border border-[#1E332B] space-y-2">
@@ -179,14 +190,28 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
                 provide you funds! You find the team.
               </strong>
             </p>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('join-hackathon')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A] hover:bg-[#19B577] text-[11px] font-bold text-[#0B1210] cursor-pointer"
-            >
-              <span>Join &amp; Register Now</span>
-              <ArrowRight className="w-3 h-3" />
-            </button>
+            <div className="text-[11px] text-[#94A89F]">
+              Meeting: <strong className="text-[#F1F5F2]">Jan 6, 2027 • 4:55 – 5:55 PM</strong>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('join-hackathon')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A] hover:bg-[#19B577] text-[11px] font-bold text-[#0B1210] cursor-pointer"
+              >
+                <span>Join &amp; Register Now</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+              <a
+                href="https://calendar.app.google/fRx5u6ByZirH3LsY6"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121E19] hover:bg-[#182822] border border-[#16A36A]/40 text-[11px] font-semibold text-[#A3E6C1]"
+              >
+                <span>View details &amp; RSVP</span>
+                <ArrowRight className="w-3 h-3" />
+              </a>
+            </div>
           </div>
         </div>
       </div>

@@ -25,6 +25,8 @@ export interface HackathonApplication {
   trackId: HackathonTrackId;
   trackTitle: string;
   applicantName: string;
+  applicantEmail: string;
+  applicantPhone?: string;
   applicantDid: string;
   ideaTitle: string;
   ideaPitch: string;

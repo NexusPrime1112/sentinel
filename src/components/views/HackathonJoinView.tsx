@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
+  Calendar,
   CheckCircle2,
   Coins,
+  ExternalLink,
   Megaphone,
+  MessageCircle,
   Rocket,
   Sparkles,
   Trophy,
@@ -83,6 +86,8 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
   const [selectedTrack, setSelectedTrack] =
     useState<HackathonTrackId>(initialTrack);
   const [applicantName, setApplicantName] = useState(userProfile.displayName);
+  const [applicantEmail, setApplicantEmail] = useState('');
+  const [applicantPhone, setApplicantPhone] = useState('');
   const [ideaTitle, setIdeaTitle] = useState('');
   const [ideaPitch, setIdeaPitch] = useState('');
   const [teamStatus, setTeamStatus] = useState<
@@ -98,7 +103,12 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!applicantName.trim() || !ideaTitle.trim() || !ideaPitch.trim()) {
+    if (
+      !applicantName.trim() ||
+      !applicantEmail.trim() ||
+      !ideaTitle.trim() ||
+      !ideaPitch.trim()
+    ) {
       return;
     }
     const newApp: HackathonApplication = {
@@ -109,6 +119,8 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
       trackId: selectedTrack,
       trackTitle: activeTrack.title,
       applicantName: applicantName.trim(),
+      applicantEmail: applicantEmail.trim(),
+      applicantPhone: applicantPhone.trim() || undefined,
       applicantDid: userProfile.identityKey,
       ideaTitle: ideaTitle.trim(),
       ideaPitch: ideaPitch.trim(),
@@ -257,6 +269,33 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
 
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-[#F1F5F2]">
+                Email Address *
+              </span>
+              <input
+                type="email"
+                required
+                value={applicantEmail}
+                onChange={(e) => setApplicantEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2]"
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-[#F1F5F2]">
+                Mobile Number (Optional)
+              </span>
+              <input
+                type="tel"
+                value={applicantPhone}
+                onChange={(e) => setApplicantPhone(e.target.value)}
+                placeholder="+91 98765 43210 (Optional)"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2]"
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-[#F1F5F2]">
                 Social Profile (X / IG / YouTube){' '}
                 {selectedTrack === 'earn-posts' ? '*' : '(Optional)'}
               </span>
@@ -383,6 +422,47 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 </li>
               ))}
             </ul>
+
+            <div className="pt-2 space-y-2 border-t border-[#1E332B]">
+              <div className="p-3 rounded-xl bg-[#0B1210] border border-[#16A36A]/35 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#F1F5F2]">
+                  <Calendar className="w-3.5 h-3.5 text-[#16A36A]" />
+                  <span>Crypto Build in Public — Live Meeting</span>
+                </div>
+                <p className="text-[11px] text-[#94A89F]">
+                  Jan 6, 2027 • 4:55 – 5:55 PM
+                </p>
+                <a
+                  href="https://calendar.app.google/fRx5u6ByZirH3LsY6"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A] hover:bg-[#19B577] text-[11px] font-bold text-[#0B1210] transition-colors"
+                >
+                  <span>View details &amp; RSVP</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#0B1210] border border-emerald-500/30 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#F1F5F2]">
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Social Media Share &amp; Earn Channel</span>
+                </div>
+                <p className="text-[11px] text-[#94A89F]">
+                  Official WhatsApp channel for Earn via Posts updates &amp;
+                  campaigns.
+                </p>
+                <a
+                  href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-semibold text-[#A3E6C1] transition-colors"
+                >
+                  <span>Join WhatsApp Channel</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
           </div>
 
           <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-3">

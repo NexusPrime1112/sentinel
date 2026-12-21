@@ -453,11 +453,11 @@ export const INITIAL_COMMUNITIES: Community[] = [
 ];
 
 export const DEFAULT_BACKEND_CONFIG: BackendConfig = {
-  githubOwner: 'sentinel-net',
-  githubRepo: 'sentinel-core',
-  clusterSlotId: 'SNT-SLOT-01',
-  cloudflareEndpoint: 'https://edge.sentinel-mesh.pages.dev',
-  sharedStatusRepo: 'sentinel-net/sentinel-status',
+  githubOwner: 'NexusPrime1112',
+  githubRepo: 'sentinel',
+  clusterSlotId: 'SNT-MULTI-01 (sifihub + pocomon9)',
+  cloudflareEndpoint: 'https://nexusprime1112.github.io/sentinel/',
+  sharedStatusRepo: 'sifihub/sentinel-data | pocomon9/sentinel-backend',
 };
 
 export const INITIAL_TELEMETRY: TelemetryPoint[] = [

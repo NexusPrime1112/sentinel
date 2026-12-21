@@ -536,6 +536,24 @@ export const App: React.FC = () => {
                       provide you funds! You find the team.
                     </strong>
                   </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                    <a
+                      href="https://calendar.app.google/fRx5u6ByZirH3LsY6"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-lg bg-[#121E19] border border-[#16A36A]/40 text-[#A3E6C1] hover:border-[#16A36A] font-semibold"
+                    >
+                      Jan 6, 2027 • 4:55–5:55 PM RSVP
+                    </a>
+                    <a
+                      href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-lg bg-[#121E19] border border-[#1E332B] text-[#F1F5F2] hover:border-[#16A36A]/40 font-semibold"
+                    >
+                      Share &amp; Earn WhatsApp Channel
+                    </a>
+                  </div>
                 </div>
               </div>
 
