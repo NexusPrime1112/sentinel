@@ -499,7 +499,7 @@ export const App: React.FC = () => {
                     idea — we will support and promote you in every way.{' '}
                     <strong className="text-[#A3E6C1]">
                       Best earning opportunity: apply even with 0 funds — we will
-                      provide you! (team needed)
+                      provide you funds! You find the team.
                     </strong>
                   </p>
                 </div>

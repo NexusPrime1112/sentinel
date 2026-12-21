@@ -162,11 +162,13 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
               </span>
             </div>
             <p className="text-xs text-[#94A89F] leading-relaxed">
-              Ever thought of launching your own crypto? Join &amp; register
-              now! You just need an idea — we support and promote you in every
-              way. Apply even with{' '}
+              Ever thought of launching your own crypto?{' '}
+              <strong className="text-[#F1F5F2]">Join &amp; register now!</strong>{' '}
+              You just need an idea — we will support and promote you in every
+              way.{' '}
               <strong className="text-[#A3E6C1]">
-                0 funds — we will provide you! (team needed)
+                Best earning opportunity: apply even with 0 funds — we will
+                provide you funds! You find the team.
               </strong>
             </p>
           </div>
