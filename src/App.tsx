@@ -51,6 +51,10 @@ import {
   UserProfile,
 } from './types/sentinel';
 
+const API_BASE =
+  (import.meta as unknown as { env?: Record<string, string> }).env
+    ?.VITE_SENTINEL_API_URL || 'http://127.0.0.1:4455';
+
 const STORAGE_KEYS = {
   backend: 'sentinel_backend_config_v1',
   streams: 'sentinel_stream_targets_v1',
@@ -221,6 +225,15 @@ export const App: React.FC = () => {
     const nextUsers = [nextProfile, ...registeredUsers];
     setRegisteredUsers(nextUsers);
     saveStored(STORAGE_KEYS.users, nextUsers);
+    fetch(`${API_BASE}/api/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: nextProfile.displayName,
+        email: nextProfile.email,
+        password: pass,
+      }),
+    }).catch(() => {});
     completeSignIn(nextProfile);
   };
 
@@ -374,6 +387,11 @@ export const App: React.FC = () => {
       saveStored(STORAGE_KEYS.users, updated);
       return updated;
     });
+    fetch(`${API_BASE}/api/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(next),
+    }).catch(() => {});
   };
 
   const handleUpdateHackathons = (next: GlobalHackathon[]) => {
