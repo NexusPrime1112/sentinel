@@ -140,29 +140,29 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Top Hero Banner */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#121E19] via-[#13261F] to-[#0B1210] border border-[#16A36A]/35 p-6 shadow-sm">
+      <div className="rounded-2xl bg-gradient-to-br from-white via-emerald-50/40 to-slate-50 border border-emerald-600/35 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16A36A]/15 border border-[#16A36A]/35 text-[11px] font-mono font-semibold text-[#A3E6C1]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600/15 border border-emerald-600/35 text-[11px] font-mono font-semibold text-emerald-700">
               <Sparkles className="w-3.5 h-3.5" />
               <span>OFFICIAL HACKATHON JOINING PORTAL</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#F1F5F2] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Join &amp; Register for Sentinel Hackathons
             </h2>
-            <p className="text-xs sm:text-sm text-[#94A89F] leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Choose a track below and submit your application. For{' '}
-              <strong className="text-[#F1F5F2]">
+              <strong className="text-slate-900">
                 Crypto Build in Public
               </strong>
-              , you need <strong className="text-[#A3E6C1]">0 funds</strong> —
+              , you need <strong className="text-emerald-700">0 funds</strong> —
               we provide the funds &amp; promotion, and you find your team.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigateTab('hackathons')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] hover:border-[#16A36A]/40 text-xs font-semibold text-[#94A89F] hover:text-[#F1F5F2] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-600/40 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Hackathons</span>
@@ -182,29 +182,29 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
               onClick={() => setSelectedTrack(track.id)}
               className={`text-left p-5 rounded-2xl border transition-all cursor-pointer space-y-3 ${
                 active
-                  ? 'bg-[#152921] border-[#16A36A] shadow-[0_0_24px_rgba(22,163,106,0.18)]'
-                  : 'bg-[#121E19] border-[#1E332B] hover:border-[#16A36A]/40'
+                  ? 'bg-emerald-50 border-emerald-600 shadow-sm ring-1 ring-emerald-500/20'
+                  : 'bg-white border-slate-200 hover:border-emerald-600/40'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                     active
-                      ? 'bg-[#16A36A] text-[#0B1210]'
-                      : 'bg-[#0B1210] border border-[#1E332B] text-[#A3E6C1]'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-50 border border-slate-200 text-emerald-700'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#16A36A]/15 border border-[#16A36A]/35 text-[10px] font-mono font-semibold text-[#A3E6C1]">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-600/15 border border-emerald-600/35 text-[10px] font-mono font-semibold text-emerald-700">
                   {track.badge}
                 </span>
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#F1F5F2]">
+                <h3 className="text-sm font-bold text-slate-900">
                   {track.title}
                 </h3>
-                <p className="text-xs text-[#94A89F] leading-relaxed line-clamp-3">
+                <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
                   {track.summary}
                 </p>
               </div>
@@ -217,33 +217,33 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-2 rounded-2xl bg-[#121E19] border border-[#1E332B] p-6 space-y-4"
+          className="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 space-y-4"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-[#1E332B] pb-4">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
-              <h3 className="text-base font-bold text-[#F1F5F2]">
+              <h3 className="text-base font-bold text-slate-900">
                 Registration Form — {activeTrack.title}
               </h3>
-              <p className="text-xs text-[#94A89F] mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Linked Identity:{' '}
-                <span className="font-mono text-[#A3E6C1]">
+                <span className="font-mono text-emerald-700">
                   {userProfile.identityKey}
                 </span>
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-[#0B1210] border border-[#1E332B] text-[11px] font-mono text-[#A3E6C1]">
+            <span className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-mono text-emerald-700">
               {activeTrack.badge}
             </span>
           </div>
 
           {justSubmitted && (
-            <div className="p-4 rounded-xl bg-[#16A36A]/15 border border-[#16A36A]/40 flex items-start gap-3 animate-fade-in">
-              <CheckCircle2 className="w-5 h-5 text-[#16A36A] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-emerald-600/15 border border-emerald-600/40 flex items-start gap-3 animate-fade-in">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <div className="text-sm font-bold text-[#F1F5F2]">
+                <div className="text-sm font-bold text-slate-900">
                   Application Registered! ({justSubmitted.id})
                 </div>
-                <p className="text-xs text-[#A3E6C1]">
+                <p className="text-xs text-emerald-700">
                   Your entry &ldquo;{justSubmitted.ideaTitle}&rdquo; for{' '}
                   {justSubmitted.trackTitle} has been saved. Our team will
                   review and reach out with support &amp; funding next steps.
@@ -254,7 +254,7 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#F1F5F2]">
+              <span className="text-xs font-semibold text-slate-900">
                 Your Name / Builder Handle *
               </span>
               <input
@@ -263,12 +263,12 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 value={applicantName}
                 onChange={(e) => setApplicantName(e.target.value)}
                 placeholder="e.g. Alex Rivera"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
               />
             </label>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#F1F5F2]">
+              <span className="text-xs font-semibold text-slate-900">
                 Email Address *
               </span>
               <input
@@ -277,12 +277,12 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 value={applicantEmail}
                 onChange={(e) => setApplicantEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
               />
             </label>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#F1F5F2]">
+              <span className="text-xs font-semibold text-slate-900">
                 Mobile Number (Optional)
               </span>
               <input
@@ -290,12 +290,12 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 value={applicantPhone}
                 onChange={(e) => setApplicantPhone(e.target.value)}
                 placeholder="+91 98765 43210 (Optional)"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
               />
             </label>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#F1F5F2]">
+              <span className="text-xs font-semibold text-slate-900">
                 Social Profile (X / IG / YouTube){' '}
                 {selectedTrack === 'earn-posts' ? '*' : '(Optional)'}
               </span>
@@ -305,13 +305,13 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 value={socialHandle}
                 onChange={(e) => setSocialHandle(e.target.value)}
                 placeholder="@yourhandle (100+ followers for Earn via Posts)"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
               />
             </label>
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-[#F1F5F2]">
+            <span className="text-xs font-semibold text-slate-900">
               Project / Crypto Idea Title *
             </span>
             <input
@@ -324,12 +324,12 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                   ? 'e.g. EcoPulse Token — Community Carbon Rewards'
                   : 'e.g. My Hackathon Entry Title'
               }
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
             />
           </label>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-[#F1F5F2]">
+            <span className="text-xs font-semibold text-slate-900">
               Idea Pitch &amp; What Support You Need *
             </span>
             <textarea
@@ -338,14 +338,14 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
               value={ideaPitch}
               onChange={(e) => setIdeaPitch(e.target.value)}
               placeholder="Describe your idea in a few lines. Remember: 0 funds needed — tell us what you want to launch and how we can fund & promote it!"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2] resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900 resize-none"
             />
           </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <span className="text-xs font-semibold text-[#F1F5F2] flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-[#16A36A]" />
+              <span className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Team Status</span>
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -354,8 +354,8 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                   onClick={() => setTeamStatus('looking-for-team')}
                   className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                     teamStatus === 'looking-for-team'
-                      ? 'bg-[#16A36A]/20 border-[#16A36A] text-[#A3E6C1]'
-                      : 'bg-[#0B1210] border-[#1E332B] text-[#94A89F]'
+                      ? 'bg-emerald-600/20 border-emerald-600 text-emerald-700'
+                      : 'bg-slate-50 border-slate-200 text-slate-600'
                   }`}
                 >
                   Finding a Team
@@ -365,8 +365,8 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                   onClick={() => setTeamStatus('have-team')}
                   className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                     teamStatus === 'have-team'
-                      ? 'bg-[#16A36A]/20 border-[#16A36A] text-[#A3E6C1]'
-                      : 'bg-[#0B1210] border-[#1E332B] text-[#94A89F]'
+                      ? 'bg-emerald-600/20 border-emerald-600 text-emerald-700'
+                      : 'bg-slate-50 border-slate-200 text-slate-600'
                   }`}
                 >
                   Have a Team
@@ -375,7 +375,7 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
             </div>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#F1F5F2]">
+              <span className="text-xs font-semibold text-slate-900">
                 Team Members / Roles Needed
               </span>
               <input
@@ -383,18 +383,18 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 value={teamNotes}
                 onChange={(e) => setTeamNotes(e.target.value)}
                 placeholder="e.g. Need 1 smart contract dev & 1 designer"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1210] border border-[#1E332B] focus:border-[#16A36A] focus:outline-none text-xs text-[#F1F5F2]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
               />
             </label>
           </div>
 
           <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[11px] text-[#94A89F]">
+            <span className="text-[11px] text-slate-600">
               0 entry fee • 0 funds needed • Instant registration receipt
             </span>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#16A36A] hover:bg-[#19B577] text-xs font-bold text-[#0B1210] transition-colors cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white transition-colors cursor-pointer shadow-sm"
             >
               <Rocket className="w-4 h-4" />
               <span>Submit Application</span>
@@ -404,51 +404,51 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
 
         {/* Right Column: Track Highlights & Submitted Applications */}
         <div className="space-y-5">
-          <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-3">
-            <h3 className="text-sm font-bold text-[#F1F5F2]">
+          <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+            <h3 className="text-sm font-bold text-slate-900">
               What You Get — {activeTrack.title}
             </h3>
-            <p className="text-xs text-[#94A89F] leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               {activeTrack.summary}
             </p>
             <ul className="space-y-2 pt-1">
               {activeTrack.highlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2 text-xs text-[#A3E6C1]"
+                  className="flex items-start gap-2 text-xs text-emerald-700"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#16A36A] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
 
-            <div className="pt-2 space-y-2 border-t border-[#1E332B]">
-              <div className="p-3 rounded-xl bg-[#0B1210] border border-[#16A36A]/35 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#F1F5F2]">
-                  <Calendar className="w-3.5 h-3.5 text-[#16A36A]" />
+            <div className="pt-2 space-y-2 border-t border-slate-200">
+              <div className="p-3 rounded-xl bg-slate-50 border border-emerald-600/35 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-900">
+                  <Calendar className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Crypto Build in Public — Live Meeting</span>
                 </div>
-                <p className="text-[11px] text-[#94A89F]">
+                <p className="text-[11px] text-slate-600">
                   Jan 6, 2027 • 4:55 – 5:55 PM
                 </p>
                 <a
                   href="https://calendar.app.google/fRx5u6ByZirH3LsY6"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A] hover:bg-[#19B577] text-[11px] font-bold text-[#0B1210] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-semibold text-white transition-colors"
                 >
                   <span>View details &amp; RSVP</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0B1210] border border-emerald-500/30 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#F1F5F2]">
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="p-3 rounded-xl bg-slate-50 border border-emerald-500/30 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-900">
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Social Media Share &amp; Earn Channel</span>
                 </div>
-                <p className="text-[11px] text-[#94A89F]">
+                <p className="text-[11px] text-slate-600">
                   Official WhatsApp channel for Earn via Posts updates &amp;
                   campaigns.
                 </p>
@@ -456,7 +456,7 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                   href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-semibold text-[#A3E6C1] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-semibold text-emerald-700 transition-colors"
                 >
                   <span>Join WhatsApp Channel</span>
                   <ExternalLink className="w-3 h-3" />
@@ -465,17 +465,17 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5 space-y-3">
+          <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#F1F5F2]">
+              <h3 className="text-sm font-bold text-slate-900">
                 Your Applications
               </h3>
-              <span className="text-[11px] font-mono text-[#A3E6C1]">
+              <span className="text-[11px] font-mono text-emerald-700">
                 {applications.length}
               </span>
             </div>
             {applications.length === 0 ? (
-              <p className="text-xs text-[#94A89F]">
+              <p className="text-xs text-slate-600">
                 No applications submitted yet. Fill out the form to join!
               </p>
             ) : (
@@ -483,20 +483,20 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 {applications.map((app) => (
                   <div
                     key={app.id}
-                    className="p-3 rounded-xl bg-[#0B1210] border border-[#1E332B] space-y-1"
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#F1F5F2] truncate">
+                      <span className="text-xs font-bold text-slate-900 truncate">
                         {app.ideaTitle}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#16A36A]/15 text-[10px] font-mono text-[#A3E6C1] shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-600/15 text-[10px] font-mono text-emerald-700 shrink-0">
                         {app.status}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#94A89F]">
+                    <div className="text-[11px] text-slate-600">
                       {app.trackTitle}
                     </div>
-                    <div className="flex items-center justify-between text-[10px] font-mono text-[#6E857B]">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
                       <span>{app.id}</span>
                       <span>{app.submittedAt}</span>
                     </div>

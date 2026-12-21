@@ -65,8 +65,8 @@
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #0B1210;
-    color: #F1F5F2;
+    background-color: #F8FAFC;
+    color: #0F172A;
   }
 
   ::-webkit-scrollbar {
@@ -75,15 +75,15 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #0B1210;
+    background: #F1F5F9;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #1E332B;
+    background: #CBD5E1;
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #2C4A3E;
+    background: #94A3B8;
   }
 }

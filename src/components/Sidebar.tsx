@@ -97,28 +97,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? 'bg-[#16A36A]/15 text-[#A3E6C1] border border-[#16A36A]/40 shadow-xs'
-                  : 'text-[#94A89F] hover:text-[#F1F5F2] hover:bg-[#121E19] border border-transparent'
+                  ? 'bg-emerald-600/15 text-emerald-700 border border-emerald-600/40 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white border border-transparent'
               }`}
             >
               <span className="flex items-center gap-2.5">
                 <Icon
                   className={`w-4 h-4 ${
-                    isActive ? 'text-[#16A36A]' : 'text-[#6E857B]'
+                    isActive ? 'text-emerald-600' : 'text-slate-500'
                   }`}
                 />
                 <span>{item.label}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 {item.dot && unreadAnnouncements > 0 && (
-                  <span className="w-2 h-2 rounded-full bg-[#16A36A] animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
                 )}
                 {item.badge && (
                   <span
                     className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
                       isActive
-                        ? 'bg-[#16A36A]/25 text-[#A3E6C1]'
-                        : 'bg-[#121E19] text-[#94A89F] border border-[#1E332B]'
+                        ? 'bg-emerald-600/25 text-emerald-700'
+                        : 'bg-white text-slate-600 border border-slate-200'
                     }`}
                   >
                     {item.badge}
@@ -134,7 +134,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const statusColor =
     nodeStatus === 'active'
-      ? 'bg-[#16A36A]'
+      ? 'bg-emerald-600'
       : nodeStatus === 'syncing'
         ? 'bg-amber-400'
         : 'bg-slate-500';
@@ -147,16 +147,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         : 'Paused';
 
   const content = (
-    <div className="flex flex-col h-full bg-[#0E1713] border-r border-[#1E332B] w-64 select-none">
+    <div className="flex flex-col h-full bg-white border-r border-slate-200 w-64 select-none">
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-[#1E332B] shrink-0">
+      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 shrink-0">
         <div className="flex items-center gap-2.5">
           <SentinelLogo className="w-8 h-8 shrink-0" />
           <div>
-            <div className="text-sm font-bold tracking-tight text-[#F1F5F2] leading-none">
+            <div className="text-sm font-bold tracking-tight text-slate-900 leading-none">
               SENTINEL
             </div>
-            <div className="text-[11px] font-mono text-[#A3E6C1]/70 mt-0.5">
+            <div className="text-[11px] font-mono text-emerald-700/70 mt-0.5">
               {portalMode === 'user' ? 'User Workspace' : 'Admin Console'}
             </div>
           </div>
@@ -164,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onCloseMobile}
-          className="lg:hidden p-1.5 rounded-md text-[#94A89F] hover:text-[#F1F5F2] hover:bg-[#121E19]"
+          className="lg:hidden p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white"
           aria-label="Close navigation"
         >
           <X className="w-4 h-4" />
@@ -173,14 +173,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Portal Switcher */}
       <div className="px-3 pt-4 pb-2">
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#0B1210] border border-[#1E332B]">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-50 border border-slate-200">
           <button
             type="button"
             onClick={() => onChangePortal('user')}
             className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               portalMode === 'user'
-                ? 'bg-[#16A36A] text-[#0B1210] shadow-xs'
-                : 'text-[#94A89F] hover:text-[#F1F5F2]'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             User Portal
@@ -190,8 +190,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => onChangePortal('admin')}
             className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               portalMode === 'admin'
-                ? 'bg-[#16A36A] text-[#0B1210] shadow-xs'
-                : 'text-[#94A89F] hover:text-[#F1F5F2]'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Admin Console
@@ -215,20 +215,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Footer Edge Pill */}
-      <div className="p-3 border-t border-[#1E332B] shrink-0">
-        <div className="rounded-xl bg-[#121E19] border border-[#1E332B] p-3">
+      <div className="p-3 border-t border-slate-200 shrink-0">
+        <div className="rounded-xl bg-white border border-slate-200 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#94A89F]">
+            <span className="text-xs font-medium text-slate-600">
               Edge Network
             </span>
-            <span className="flex items-center gap-1.5 text-[11px] font-mono text-[#F1F5F2]">
+            <span className="flex items-center gap-1.5 text-[11px] font-mono text-slate-900">
               <span className={`w-2 h-2 rounded-full ${statusColor}`} />
               {statusText}
             </span>
           </div>
-          <div className="mt-2 pt-2 border-t border-[#1E332B] flex items-center justify-between text-[11px] text-[#6E857B] font-mono">
+          <div className="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-mono">
             <span>Mesh Protocol</span>
-            <span className="text-[#A3E6C1] font-medium">Operational</span>
+            <span className="text-emerald-700 font-medium">Operational</span>
           </div>
         </div>
       </div>

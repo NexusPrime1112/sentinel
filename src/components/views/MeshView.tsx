@@ -24,17 +24,17 @@ export const MeshView: React.FC<MeshViewProps> = ({ peers }) => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5">
+      <div className="rounded-2xl bg-white border border-slate-200 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
-            <Globe className="w-4 h-4 text-[#16A36A]" />
-            <h2 className="text-sm font-semibold text-[#F1F5F2]">
+            <Globe className="w-4 h-4 text-emerald-600" />
+            <h2 className="text-sm font-semibold text-slate-900">
               Global Relay Mesh
             </h2>
           </div>
-          <div className="flex items-center gap-4 text-[11px] font-mono text-[#94A89F]">
+          <div className="flex items-center gap-4 text-[11px] font-mono text-slate-600">
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#16A36A]" />
+              <span className="w-2 h-2 rounded-full bg-emerald-600" />
               Online
             </span>
             <span className="flex items-center gap-1.5">
@@ -44,7 +44,7 @@ export const MeshView: React.FC<MeshViewProps> = ({ peers }) => {
           </div>
         </div>
 
-        <div className="relative rounded-xl bg-[#0B1210] border border-[#1E332B] overflow-hidden">
+        <div className="relative rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
           <svg
             viewBox="0 0 100 50"
             className="w-full h-64 sm:h-72 select-none"
@@ -129,16 +129,16 @@ export const MeshView: React.FC<MeshViewProps> = ({ peers }) => {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-[#121E19] border border-[#1E332B] p-5">
+      <div className="rounded-2xl bg-white border border-slate-200 p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-[#6E857B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search node ID, codename, or region..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0B1210] border border-[#1E332B] text-xs text-[#F1F5F2] placeholder:text-[#6E857B] focus:outline-none focus:border-[#16A36A]"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-emerald-600"
             />
           </div>
 
@@ -150,8 +150,8 @@ export const MeshView: React.FC<MeshViewProps> = ({ peers }) => {
                 onClick={() => setProtocolFilter(proto)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
                   protocolFilter === proto
-                    ? 'bg-[#16A36A]/20 text-[#A3E6C1] border border-[#16A36A]/40'
-                    : 'bg-[#0B1210] text-[#94A89F] border border-[#1E332B] hover:text-[#F1F5F2]'
+                    ? 'bg-emerald-600/20 text-emerald-700 border border-emerald-600/40'
+                    : 'bg-slate-50 text-slate-600 border border-slate-200 hover:text-slate-900'
                 }`}
               >
                 {proto}
@@ -163,7 +163,7 @@ export const MeshView: React.FC<MeshViewProps> = ({ peers }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#1E332B] text-[#6E857B]">
+              <tr className="border-b border-slate-200 text-slate-500">
                 <th className="pb-3 font-medium">Node ID</th>
                 <th className="pb-3 font-medium">Region</th>
                 <th className="pb-3 font-medium">Protocol</th>
@@ -175,30 +175,30 @@ export const MeshView: React.FC<MeshViewProps> = ({ peers }) => {
             </thead>
             <tbody className="divide-y divide-[#1E332B]/70">
               {filteredPeers.map((peer) => (
-                <tr key={peer.id} className="hover:bg-[#182822]/50">
-                  <td className="py-3 font-mono text-[#F1F5F2]">
+                <tr key={peer.id} className="hover:bg-slate-100/50">
+                  <td className="py-3 font-mono text-slate-900">
                     <div>{peer.codename}</div>
-                    <div className="text-[10px] text-[#6E857B]">{peer.id}</div>
+                    <div className="text-[10px] text-slate-500">{peer.id}</div>
                   </td>
-                  <td className="py-3 text-[#94A89F]">{peer.region}</td>
-                  <td className="py-3 font-mono text-[#6E857B]">
+                  <td className="py-3 text-slate-600">{peer.region}</td>
+                  <td className="py-3 font-mono text-slate-500">
                     {peer.protocol}
                   </td>
-                  <td className="py-3 font-mono text-[#F1F5F2]">
+                  <td className="py-3 font-mono text-slate-900">
                     {peer.latencyMs} ms
                   </td>
-                  <td className="py-3 font-mono text-[#94A89F]">
+                  <td className="py-3 font-mono text-slate-600">
                     {peer.bandwidthMbps} Mbps
                   </td>
-                  <td className="py-3 font-mono text-[#A3E6C1]">
+                  <td className="py-3 font-mono text-emerald-700">
                     {peer.trustScore}%
                   </td>
                   <td className="py-3 text-right">
                     <span
                       className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-mono ${
                         peer.status === 'online'
-                          ? 'bg-[#16A36A]/20 text-[#A3E6C1]'
-                          : 'bg-amber-500/15 text-amber-300'
+                          ? 'bg-emerald-600/20 text-emerald-700'
+                          : 'bg-amber-500/15 text-amber-700'
                       }`}
                     >
                       {peer.status}
