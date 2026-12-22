@@ -173,14 +173,14 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === '/api/register' && req.method === 'POST') {
-      const { name, email, password } = await readBody(req);
+      const { id, name, email, password } = await readBody(req);
       if (!name || !email || !password) return sendJson(res, 400, { error: 'Name, email & password required' });
       const db = await loadDbWithGitHub();
       if (db.users.some((u) => u.email?.toLowerCase() === email.trim().toLowerCase())) {
         return sendJson(res, 409, { error: 'Email already registered' });
       }
       const newUser = {
-        id: `SNT-${Math.random().toString(16).slice(2, 6).toUpperCase()}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
+        id: id || `SNT-${Math.random().toString(16).slice(2, 6).toUpperCase()}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
         name: name.trim(),
         email: email.trim(),
         password,

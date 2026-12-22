@@ -195,6 +195,26 @@ export const App: React.FC = () => {
     setShowAuthModal(false);
   };
 
+  const resolveApiBase = async (): Promise<string> => {
+    if (ENV_API_URL) return ENV_API_URL;
+    try {
+      const r = await fetch(`./api-endpoint.json?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d?.apiUrl && typeof d.apiUrl === 'string' && d.apiUrl.trim()) {
+          const clean = d.apiUrl.trim();
+          setRemoteApiUrl(clean);
+          return clean;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return remoteApiUrl || (IS_LOCAL_HOST ? 'http://127.0.0.1:4455' : '');
+  };
+
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const idOrEmail = authEmail.trim().toLowerCase();
@@ -203,6 +223,8 @@ export const App: React.FC = () => {
       setAuthError('Please enter your Email/ID and a password (min 4 characters).');
       return;
     }
+
+    const activeBase = await resolveApiBase();
 
     const existing = registeredUsers.find(
       (u) =>
@@ -221,9 +243,9 @@ export const App: React.FC = () => {
       }
 
       // Fallback to remote API if configured (for cross-device logins)
-      if (API_BASE) {
+      if (activeBase) {
         try {
-          const res = await fetch(`${API_BASE}/api/login`, {
+          const res = await fetch(`${activeBase}/api/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ idOrEmail, password: pass }),
@@ -294,16 +316,21 @@ export const App: React.FC = () => {
     setCommunities(resetCommunities);
     saveStored(STORAGE_KEYS.communities, resetCommunities);
 
-    if (API_BASE) {
-      fetch(`${API_BASE}/api/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: nextProfile.displayName,
-          email: nextProfile.email,
-          password: pass,
-        }),
-      }).catch(() => {});
+    if (activeBase) {
+      try {
+        await fetch(`${activeBase}/api/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: nextProfile.identityKey,
+            name: nextProfile.displayName,
+            email: nextProfile.email,
+            password: pass,
+          }),
+        });
+      } catch {
+        // ignore if offline
+      }
     }
     const tag = authName.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'USER';
     completeSignIn(nextProfile, {
@@ -961,7 +988,7 @@ export const App: React.FC = () => {
               <p className="text-[11px] text-slate-500">
                 {authMode === 'register'
                   ? 'Add optional phone, graduation passing year & location later in Profile.'
-                  : 'Demo login: alex@sentinel.network / sentinel123'}
+                  : 'Log in with your registered Email or Sentinel ID (SNT-...).'}
               </p>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
