@@ -7,7 +7,18 @@ const REPO = process.env.GITHUB_DATA_REPO || 'sifihub/sentinel-data';
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const ADMIN_HTML = 'C:\\Users\\HP\\Desktop\\Sentinel-Admin\\Sentinel-Admin.html';
 const BASE_DIR = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'));
+const DIST_DIR = path.resolve(BASE_DIR, '..', 'dist');
 const LOCAL_DB = path.join(BASE_DIR, 'local_db.json');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.json': 'application/json',
+};
 
 const DEFAULT_DB = {
   users: [
@@ -101,10 +112,25 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
 
   try {
-    if (url.pathname === '/' || url.pathname === '/admin') {
+    if (url.pathname === '/admin') {
       const html = fs.readFileSync(ADMIN_HTML, 'utf8');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(html);
+    }
+
+    if (!url.pathname.startsWith('/api/')) {
+      const rel = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
+      const filePath = path.join(DIST_DIR, rel);
+      if (filePath.startsWith(DIST_DIR) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+        const ext = path.extname(filePath).toLowerCase();
+        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+        return fs.createReadStream(filePath).pipe(res);
+      }
+      const indexHtml = path.join(DIST_DIR, 'index.html');
+      if (fs.existsSync(indexHtml)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return fs.createReadStream(indexHtml).pipe(res);
+      }
     }
 
     if (url.pathname === '/api/health') {
@@ -131,6 +157,16 @@ const server = http.createServer(async (req, res) => {
         await githubPutFile('data/applications.json', { applications: db.applications || [], updatedAt: new Date().toISOString() }, 'chore(admin): push applications');
       }
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (url.pathname === '/api/login' && req.method === 'POST') {
+      const { idOrEmail, password } = await readBody(req);
+      const key = (idOrEmail || '').trim().toLowerCase();
+      const db = readLocalDb();
+      const found = db.users.find((u) => u.email?.toLowerCase() === key || u.id?.toLowerCase() === key);
+      if (!found) return sendJson(res, 404, { error: 'User not found' });
+      if (found.password && found.password !== password) return sendJson(res, 401, { error: 'Incorrect password' });
+      return sendJson(res, 200, { user: found });
     }
 
     if (url.pathname === '/api/register' && req.method === 'POST') {
