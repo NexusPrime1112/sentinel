@@ -160,6 +160,7 @@ export interface GlobalHackathon {
 export interface NetworkathonState {
   myShareCode: string;
   points: number;
+  streak?: number;
   isRegisteredUser: boolean;
   lastCodeEnteredDate: string | null;
   redeemedCodes: { code: string; pointsAwarded: number; date: string }[];

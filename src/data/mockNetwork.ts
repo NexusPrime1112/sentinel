@@ -149,7 +149,7 @@ export const INITIAL_GLOBAL_HACKATHONS: GlobalHackathon[] = [
       'Started by Baylight Community · Grow your community, claim daily points, build in teams, and unlock the Rewards Gateway.',
     isCurrent: true,
     status: 'live',
-    dates: 'Dec 20, 2026 – Jan 6, 2027',
+    dates: 'Dec 20, 2026 – Jan 20, 2027',
     prizeSummary:
       'Claude Pro, Cash Prizes, BigBasket & Starbucks Vouchers, Goodies',
   },

@@ -149,9 +149,11 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
     }
 
     const awarded = 50;
+    const nextStreak = (networkathon.streak ?? networkathon.redeemedCodes.length) + 1;
     onUpdateNetworkathon({
       ...networkathon,
       points: networkathon.points + awarded,
+      streak: nextStreak,
       lastCodeEnteredDate: today,
       redeemedCodes: [
         { code: cleaned, pointsAwarded: awarded, date: today },
@@ -221,7 +223,8 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
         if (res.ok) {
           const data = await res.json();
           if (typeof data.claimed === 'number') {
-            claimable += data.claimed;
+            // Use server value directly so we never double-count local pendingReferralPoints
+            claimable = data.claimed;
           }
         }
       } catch {
@@ -320,6 +323,12 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                 </div>
                 <div className="text-xl font-mono font-bold text-emerald-700">
                   {networkathon.points.toLocaleString()} pts
+                </div>
+                <div className="text-[10px] font-mono text-amber-700 font-semibold mt-0.5 flex items-center justify-center gap-1">
+                  <Flame className="w-3 h-3 text-amber-600" />
+                  <span>
+                    Streak: {networkathon.streak ?? networkathon.redeemedCodes.length} day(s)
+                  </span>
                 </div>
               </div>
 
@@ -456,6 +465,13 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                       {alreadyRedeemedToday ? 'Used today' : '1 remaining today'}
                     </span>
                   </div>
+                  <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px]">
+                    <span className="font-semibold text-amber-800 flex items-center gap-1.5">
+                      <Flame className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Code Streak: {networkathon.streak ?? networkathon.redeemedCodes.length} day(s)</span>
+                    </span>
+                    <span className="text-amber-700">Missing a day never resets your streak!</span>
+                  </div>
 
                   <input
                     type="text"
@@ -578,7 +594,11 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                   <strong className="text-emerald-700 font-mono">
                     {networkathon.points.toLocaleString()} pts
                   </strong>{' '}
-                  · More points &amp; followers unlock bigger rewards!
+                  · Streak:{' '}
+                  <strong className="text-amber-700 font-mono">
+                    {networkathon.streak ?? networkathon.redeemedCodes.length} day(s)
+                  </strong>{' '}
+                  · More points, streaks &amp; followers unlock bigger rewards!
                 </p>
               </div>
               <button
@@ -710,6 +730,21 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                   </p>
                 </div>
               ))}
+            </div>
+
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                  <Flame className="w-4 h-4 text-amber-600" />
+                  <span>Top Code-Entry Streak Rewards</span>
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-mono font-semibold text-amber-800">
+                  Your Streak: {networkathon.streak ?? networkathon.redeemedCodes.length} day(s)
+                </span>
+              </div>
+              <p className="text-xs text-amber-800 leading-relaxed">
+                Members with the <strong>highest daily code-entry streak</strong> also win special bonus rewards! Missing a day never resets your streak — your count continues from where you left off (Dec 20, 2026 – Jan 20, 2027).
+              </p>
             </div>
           </div>
         </div>
