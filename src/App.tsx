@@ -51,9 +51,16 @@ import {
   UserProfile,
 } from './types/sentinel';
 
-const API_BASE =
+const ENV_API_URL =
   (import.meta as unknown as { env?: Record<string, string> }).env
-    ?.VITE_SENTINEL_API_URL || 'http://127.0.0.1:4455';
+    ?.VITE_SENTINEL_API_URL || '';
+
+const IS_LOCAL_HOST =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1');
+
+const API_BASE = ENV_API_URL || (IS_LOCAL_HOST ? 'http://127.0.0.1:4455' : '');
 
 const STORAGE_KEYS = {
   backend: 'sentinel_backend_config_v1',
@@ -197,34 +204,36 @@ export const App: React.FC = () => {
       }
 
       // Fallback to remote API if configured (for cross-device logins)
-      try {
-        const res = await fetch(`${API_BASE}/api/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idOrEmail, password: pass }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.user) {
-            const u = data.user;
-            const remoteProfile: UserProfile = {
-              ...DEFAULT_USER_PROFILE,
-              displayName: u.name || 'Member',
-              email: u.email,
-              identityKey: u.id,
-              phone: u.phone || '',
-              graduationYear: u.gradYear || '',
-              password: pass,
-            };
-            const nextUsers = [remoteProfile, ...registeredUsers];
-            setRegisteredUsers(nextUsers);
-            saveStored(STORAGE_KEYS.users, nextUsers);
-            completeSignIn(remoteProfile);
-            return;
+      if (API_BASE) {
+        try {
+          const res = await fetch(`${API_BASE}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idOrEmail, password: pass }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.user) {
+              const u = data.user;
+              const remoteProfile: UserProfile = {
+                ...DEFAULT_USER_PROFILE,
+                displayName: u.name || 'Member',
+                email: u.email,
+                identityKey: u.id,
+                phone: u.phone || '',
+                graduationYear: u.gradYear || '',
+                password: pass,
+              };
+              const nextUsers = [remoteProfile, ...registeredUsers];
+              setRegisteredUsers(nextUsers);
+              saveStored(STORAGE_KEYS.users, nextUsers);
+              completeSignIn(remoteProfile);
+              return;
+            }
           }
+        } catch {
+          // Offline or static GitHub Pages without API proxy
         }
-      } catch {
-        // Offline or static GitHub Pages without API proxy
       }
 
       setAuthError('No account found for this Email or Sentinel ID on this browser. Switch to Register to create one.');
@@ -263,15 +272,17 @@ export const App: React.FC = () => {
     setCommunities(resetCommunities);
     saveStored(STORAGE_KEYS.communities, resetCommunities);
 
-    fetch(`${API_BASE}/api/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: nextProfile.displayName,
-        email: nextProfile.email,
-        password: pass,
-      }),
-    }).catch(() => {});
+    if (API_BASE) {
+      fetch(`${API_BASE}/api/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: nextProfile.displayName,
+          email: nextProfile.email,
+          password: pass,
+        }),
+      }).catch(() => {});
+    }
     completeSignIn(nextProfile);
   };
 
@@ -300,11 +311,13 @@ export const App: React.FC = () => {
       saveStored(STORAGE_KEYS.applications, next);
       return next;
     });
-    fetch(`${API_BASE}/api/apply`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(app),
-    }).catch(() => {});
+    if (API_BASE) {
+      fetch(`${API_BASE}/api/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(app),
+      }).catch(() => {});
+    }
   };
   const [backendConfig, setBackendConfig] = useState<BackendConfig>(() =>
     loadStored(STORAGE_KEYS.backend, DEFAULT_BACKEND_CONFIG),
@@ -430,11 +443,13 @@ export const App: React.FC = () => {
       saveStored(STORAGE_KEYS.users, updated);
       return updated;
     });
-    fetch(`${API_BASE}/api/profile`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(next),
-    }).catch(() => {});
+    if (API_BASE) {
+      fetch(`${API_BASE}/api/profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(next),
+      }).catch(() => {});
+    }
   };
 
   const handleUpdateHackathons = (next: GlobalHackathon[]) => {
