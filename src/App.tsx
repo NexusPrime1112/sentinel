@@ -63,16 +63,16 @@ const IS_LOCAL_HOST =
 const STORAGE_KEYS = {
   backend: 'sentinel_backend_config_v1',
   streams: 'sentinel_stream_targets_v1',
-  communities: 'sentinel_communities_v4',
+  communities: 'sentinel_communities_v5',
   teams: 'sentinel_global_teams_v1',
   announcements: 'sentinel_announcements_v1',
-  profile: 'sentinel_user_profile_v1',
+  profile: 'sentinel_user_profile_v2',
   hackathons: 'sentinel_hackathons_v1',
   wars: 'sentinel_wars_v1',
-  networkathon: 'sentinel_networkathon_v1',
-  applications: 'sentinel_hackathon_applications_v1',
-  signedIn: 'sentinel_signed_in_v1',
-  users: 'sentinel_registered_users_v1',
+  networkathon: 'sentinel_networkathon_v2',
+  applications: 'sentinel_hackathon_applications_v2',
+  signedIn: 'sentinel_signed_in_v2',
+  users: 'sentinel_registered_users_v2',
 };
 
 function loadStored<T>(key: string, fallback: T): T {

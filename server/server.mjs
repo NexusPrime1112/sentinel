@@ -21,18 +21,9 @@ const MIME_TYPES = {
 };
 
 const DEFAULT_DB = {
-  users: [
-    { id: 'SNT-8F3A-92C1', name: 'Alex Mercer', email: 'alex@sentinel.network', role: 'Regional Leader', points: 350, phone: '', gradYear: '2026', location: 'Bengaluru, India', joinedAt: '2026-12-04', status: 'active' },
-    { id: 'SNT-4B19-77D2', name: 'Elena Vance', email: 'elena@sentinel.network', role: 'Community Leader', points: 250, phone: '', gradYear: '2025', location: 'Mumbai, India', joinedAt: '2026-12-09', status: 'active' },
-    { id: 'SNT-9C02-31E8', name: 'Marcus Chen', email: 'marcus@sentinel.network', role: 'Community Promoter', points: 150, phone: '', gradYear: '2027', location: 'Delhi, India', joinedAt: '2026-12-12', status: 'active' },
-    { id: 'SNT-2E71-65B0', name: 'Priya Nair', email: 'priya@sentinel.network', role: 'Community Media Manager', points: 200, phone: '', gradYear: '2026', location: 'Kochi, India', joinedAt: '2026-12-15', status: 'active' },
-  ],
+  users: [],
   applications: [],
-  communities: [
-    { id: 'SNT-COM-1001', name: 'Sentinel Commons', platform: 'Web / Sentinel', members: 128, ageDays: 42, status: 'CONFIRMED', verified: true, inviteCode: 'SNT-COMMONS-2026' },
-    { id: 'SNT-COM-1002', name: 'Midnight Cinema Guild', platform: 'Web / Sentinel', members: 84, ageDays: 36, status: 'CONFIRMED', verified: true, inviteCode: 'SNT-CINEMA-2026' },
-    { id: 'SNT-COM-1003', name: 'Cloud Arcade Collective', platform: 'Web / Sentinel', members: 61, ageDays: 18, status: 'PENDING_REVIEW', verified: false, inviteCode: 'SNT-ARCADE-2026' },
-  ],
+  communities: [],
   opportunities: [
     { id: 'OPP-01', category: 'Hackathon', title: 'Networkathon 2026 — Global Edge Sprint', dates: 'Dec 15 – Dec 31, 2026', description: 'Started by Baylight Community. +50 pts per daily support code for registered users only.', linkLabel: 'Open Public Site', linkUrl: 'https://nexusprime1112.github.io/sentinel/', status: 'LIVE' },
     { id: 'OPP-02', category: 'Social', title: 'Next Hackathon — Earn via Posts', dates: 'Announcing Jan 5, 2027', description: 'Just 100 followers needed — join now and earn; more followers = more rewards.', linkLabel: 'WhatsApp Channel', linkUrl: 'https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D', status: 'UPCOMING' },

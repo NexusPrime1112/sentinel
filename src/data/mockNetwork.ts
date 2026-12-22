@@ -14,74 +14,29 @@ import {
 } from '../types/sentinel';
 
 export const DEFAULT_USER_PROFILE: UserProfile = {
-  displayName: 'Alex Mercer',
-  email: 'alex@sentinel.network',
-  handle: '@mercer.snt',
-  bio: 'Building decentralized communities & competing in Networkathon 2026 on Sentinel.',
+  displayName: 'Guest Builder',
+  email: '',
+  handle: '@guest.snt',
+  bio: 'Building on Sentinel.',
   avatarColor: 'from-emerald-600 to-emerald-700',
-  identityKey: 'SNT-8F3A-92C1-E40B',
-  walletAddress: '0x71C...94E2',
-  password: 'sentinel123',
+  identityKey: 'SNT-0000-0000-0000',
+  walletAddress: '0x000...0000',
   phone: '',
-  graduationYear: '2026',
+  graduationYear: '',
   collegeOrDegree: '',
-  country: 'India',
+  country: '',
   state: '',
   city: '',
 };
 
-export const SEEDED_USERS: UserProfile[] = [
-  DEFAULT_USER_PROFILE,
-  {
-    displayName: 'Elena Vance',
-    email: 'elena@sentinel.network',
-    handle: '@elena.snt',
-    bio: 'Community Leader on Sentinel.',
-    avatarColor: 'from-emerald-500 to-teal-700',
-    identityKey: 'SNT-4B19-77D2',
-    walletAddress: '0x4B1...77D2',
-    password: 'sentinel123',
-    graduationYear: '2025',
-    country: 'India',
-    city: 'Mumbai',
-  },
-  {
-    displayName: 'Marcus Chen',
-    email: 'marcus@sentinel.network',
-    handle: '@mchen.snt',
-    bio: 'Community Promoter on Sentinel.',
-    avatarColor: 'from-sky-500 to-indigo-600',
-    identityKey: 'SNT-9C02-31E8',
-    walletAddress: '0x9C0...31E8',
-    password: 'sentinel123',
-    graduationYear: '2027',
-    country: 'India',
-    city: 'Delhi',
-  },
-  {
-    displayName: 'Priya Nair',
-    email: 'priya@sentinel.network',
-    handle: '@priya.snt',
-    bio: 'Community Media Manager on Sentinel.',
-    avatarColor: 'from-amber-500 to-orange-600',
-    identityKey: 'SNT-2E71-65B0',
-    walletAddress: '0x2E7...65B0',
-    password: 'sentinel123',
-    graduationYear: '2026',
-    country: 'India',
-    city: 'Kochi',
-  },
-];
+export const SEEDED_USERS: UserProfile[] = [];
 
 export const INITIAL_NETWORKATHON: NetworkathonState = {
-  myShareCode: 'NET-MERCER-8F3A',
-  points: 350,
-  isRegisteredUser: true,
+  myShareCode: 'NET-SENTINEL-0000',
+  points: 0,
+  isRegisteredUser: false,
   lastCodeEnteredDate: null,
-  redeemedCodes: [
-    { code: 'NET-ELENA-4B19', pointsAwarded: 50, date: '2026-12-20' },
-    { code: 'NET-KIRA-1D90', pointsAwarded: 50, date: '2026-12-19' },
-  ],
+  redeemedCodes: [],
 };
 
 export const INITIAL_GLOBAL_TEAMS: GlobalTeam[] = [
@@ -286,224 +241,7 @@ export const NETWORKATHON_REWARDS = [
   },
 ];
 
-export const INITIAL_COMMUNITIES: Community[] = [
-  {
-    id: 'comm-sentinel-core',
-    name: 'Sentinel Commons',
-    slug: 'sentinel-commons',
-    verified: true,
-    category: 'Decentralized Social',
-    description:
-      'Official user-owned community hub for Sentinel members, announcements, and Community Wars.',
-    visibility: 'public',
-    inviteCode: 'SNT-COMMONS-2026',
-    accentColor: 'from-indigo-600 to-blue-600',
-    joined: true,
-    rank: 1,
-    communityPoints: 4820,
-    channels: [
-      {
-        id: 'ch-announcements',
-        name: 'announcements',
-        topic: 'Verified community updates and Networkathon alerts',
-      },
-      {
-        id: 'ch-general',
-        name: 'general',
-        topic: 'Open discussion for all Sentinel members',
-      },
-      {
-        id: 'ch-watch-party',
-        name: 'watch-and-play',
-        topic: 'Coordinate movie nights and cloud gaming lobbies',
-      },
-    ],
-    members: [
-      {
-        id: 'mem-me',
-        displayName: 'Alex Mercer',
-        handle: '@mercer.snt',
-        role: 'Regional Leader',
-        joinedAt: '2026-11-04',
-        status: 'online',
-        keyFingerprint: 'SNT-8F3A-92C1-E40B',
-      },
-      {
-        id: 'mem-2',
-        displayName: 'Elena Vance',
-        handle: '@elena.snt',
-        role: 'Community Leader',
-        joinedAt: '2026-11-06',
-        status: 'online',
-        keyFingerprint: 'SNT-4B19-77D2-A10F',
-      },
-      {
-        id: 'mem-3',
-        displayName: 'Marcus Chen',
-        handle: '@mchen.snt',
-        role: 'Community Media Manager',
-        joinedAt: '2026-11-18',
-        status: 'idle',
-        keyFingerprint: 'SNT-9C02-31E8-F44A',
-      },
-      {
-        id: 'mem-4',
-        displayName: 'Priya Nair',
-        handle: '@priya.snt',
-        role: 'Member',
-        joinedAt: '2026-12-01',
-        status: 'online',
-        keyFingerprint: 'SNT-2E71-65B0-C92D',
-      },
-    ],
-    posts: [
-      {
-        id: 'post-1',
-        channelId: 'ch-announcements',
-        authorName: 'Alex Mercer',
-        authorHandle: '@mercer.snt',
-        authorRole: 'Regional Leader',
-        content:
-          'Networkathon 2026 is LIVE! Give daily points in Hackathons & Wars (+50 pts for registered users) and join Growth & Outreach or Media Team.',
-        createdAt: '2h ago',
-        likes: 24,
-        pinned: true,
-        comments: [
-          {
-            id: 'c-1',
-            authorName: 'Elena Vance',
-            authorHandle: '@elena.snt',
-            content: 'Media & Growth sprints are rolling!',
-            createdAt: '1h ago',
-          },
-        ],
-      },
-      {
-        id: 'post-2',
-        channelId: 'ch-general',
-        authorName: 'Priya Nair',
-        authorHandle: '@priya.snt',
-        authorRole: 'Member',
-        content:
-          'Anyone up for a co-op session on the Game Stream portal after 8 PM?',
-        createdAt: '42m ago',
-        likes: 9,
-        comments: [],
-      },
-      {
-        id: 'post-3',
-        channelId: 'ch-watch-party',
-        authorName: 'Marcus Chen',
-        authorHandle: '@mchen.snt',
-        authorRole: 'Community Media Manager',
-        content:
-          'Movie Verse is live! Drop your movie picks here.',
-        createdAt: '18m ago',
-        likes: 12,
-        comments: [],
-      },
-    ],
-  },
-  {
-    id: 'comm-cinema-club',
-    name: 'Midnight Cinema Guild',
-    slug: 'midnight-cinema',
-    verified: true,
-    category: 'Movies & Watch Parties',
-    description:
-      'Curated sci-fi, thriller, and indie film club with synchronized weekend watch rooms.',
-    visibility: 'public',
-    inviteCode: 'SNT-CINEMA-88',
-    accentColor: 'from-slate-800 to-slate-900',
-    joined: false,
-    rank: 2,
-    communityPoints: 4190,
-    channels: [
-      {
-        id: 'ch-cinema-main',
-        name: 'screening-schedule',
-        topic: 'Weekly film lineup and stream links',
-      },
-      {
-        id: 'ch-cinema-chat',
-        name: 'film-reviews',
-        topic: 'Spoiler-tagged discussions and ratings',
-      },
-    ],
-    members: [
-      {
-        id: 'mem-5',
-        displayName: 'Devon Brooks',
-        handle: '@devon.snt',
-        role: 'Regional Leader',
-        joinedAt: '2026-11-10',
-        status: 'online',
-        keyFingerprint: 'SNT-6A44-11F0-B82E',
-      },
-    ],
-    posts: [
-      {
-        id: 'post-4',
-        channelId: 'ch-cinema-main',
-        authorName: 'Devon Brooks',
-        authorHandle: '@devon.snt',
-        authorRole: 'Regional Leader',
-        content:
-          'Saturday 9 PM UTC: Sci-Fi Double Feature. Use the Movie Stream tab to enter Movie Verse.',
-        createdAt: '3h ago',
-        likes: 18,
-        pinned: true,
-        comments: [],
-      },
-    ],
-  },
-  {
-    id: 'comm-arcade-syndicate',
-    name: 'Cloud Arcade Collective',
-    slug: 'cloud-arcade',
-    category: 'Gaming & Tournaments',
-    description:
-      'Competitive browser & cloud-streamed gaming community hosting weekly brackets.',
-    visibility: 'public',
-    inviteCode: 'SNT-ARCADE-404',
-    accentColor: 'from-emerald-600 to-teal-600',
-    joined: false,
-    rank: 3,
-    communityPoints: 3540,
-    channels: [
-      {
-        id: 'ch-arcade-lfg',
-        name: 'looking-for-group',
-        topic: 'Find teammates for live cloud gaming sessions',
-      },
-    ],
-    members: [
-      {
-        id: 'mem-6',
-        displayName: 'Kira Sato',
-        handle: '@kira.snt',
-        role: 'Regional Leader',
-        joinedAt: '2026-10-29',
-        status: 'online',
-        keyFingerprint: 'SNT-1D90-55C3-E71B',
-      },
-    ],
-    posts: [
-      {
-        id: 'post-5',
-        channelId: 'ch-arcade-lfg',
-        authorName: 'Kira Sato',
-        authorHandle: '@kira.snt',
-        authorRole: 'Regional Leader',
-        content:
-          'Join Cloud Arcade Collective to get access to our weekend tournament brackets!',
-        createdAt: '5h ago',
-        likes: 31,
-        comments: [],
-      },
-    ],
-  },
-];
+export const INITIAL_COMMUNITIES: Community[] = [];
 
 export const DEFAULT_BACKEND_CONFIG: BackendConfig = {
   githubOwner: 'NexusPrime1112',
