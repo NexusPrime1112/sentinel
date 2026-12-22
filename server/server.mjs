@@ -56,6 +56,18 @@ function writeLocalDb(db) {
   fs.writeFileSync(LOCAL_DB, JSON.stringify(db, null, 2) + '\n', 'utf8');
 }
 
+async function loadDbWithGitHub() {
+  const db = readLocalDb();
+  if (TOKEN) {
+    const usersFile = await githubGetFile('data/users.json');
+    const appsFile = await githubGetFile('data/applications.json');
+    if (usersFile?.data?.users) db.users = usersFile.data.users;
+    if (appsFile?.data?.applications) db.applications = appsFile.data.applications;
+    writeLocalDb(db);
+  }
+  return db;
+}
+
 async function githubGetFile(filePath) {
   if (!TOKEN) return null;
   const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${filePath}`, {
@@ -162,7 +174,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/login' && req.method === 'POST') {
       const { idOrEmail, password } = await readBody(req);
       const key = (idOrEmail || '').trim().toLowerCase();
-      const db = readLocalDb();
+      const db = await loadDbWithGitHub();
       const found = db.users.find((u) => u.email?.toLowerCase() === key || u.id?.toLowerCase() === key);
       if (!found) return sendJson(res, 404, { error: 'User not found' });
       if (found.password && found.password !== password) return sendJson(res, 401, { error: 'Incorrect password' });
@@ -172,7 +184,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/register' && req.method === 'POST') {
       const { name, email, password } = await readBody(req);
       if (!name || !email || !password) return sendJson(res, 400, { error: 'Name, email & password required' });
-      const db = readLocalDb();
+      const db = await loadDbWithGitHub();
       if (db.users.some((u) => u.email?.toLowerCase() === email.trim().toLowerCase())) {
         return sendJson(res, 409, { error: 'Email already registered' });
       }
@@ -197,7 +209,7 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/profile' && req.method === 'POST') {
       const body = await readBody(req);
-      const db = readLocalDb();
+      const db = await loadDbWithGitHub();
       const idx = db.users.findIndex((u) => u.id === body.identityKey || u.email?.toLowerCase() === body.email?.toLowerCase());
       if (idx !== -1) {
         db.users[idx] = {
@@ -215,7 +227,7 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/apply' && req.method === 'POST') {
       const app = await readBody(req);
-      const db = readLocalDb();
+      const db = await loadDbWithGitHub();
       db.applications.unshift({ ...app, status: app.status || 'PENDING_REVIEW' });
       writeLocalDb(db);
       if (TOKEN) await githubPutFile('data/applications.json', { applications: db.applications, updatedAt: new Date().toISOString() }, `feat(apply): ${app.id || 'new'}`);
