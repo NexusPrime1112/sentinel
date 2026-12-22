@@ -58,6 +58,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
   onOpenJoinPage,
 }) => {
   const [showSupportModal, setShowSupportModal] = useState(false);
+  const [showReferralModal, setShowReferralModal] = useState(false);
   const [showRewardsModal, setShowRewardsModal] = useState(false);
   const [codeInput, setCodeInput] = useState('');
   const [feedback, setFeedback] = useState<{
@@ -336,11 +337,20 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setShowSupportModal((v) => !v)}
+                  onClick={() => setShowSupportModal(true)}
                   className="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
                   <HeartHandshake className="w-4 h-4" />
                   <span>Claim Daily Points</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowReferralModal(true)}
+                  className="px-4 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Ticket className="w-4 h-4 text-emerald-600" />
+                  <span>Claim Code Points</span>
                 </button>
 
                 <button
@@ -407,36 +417,56 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
             </div>
           </div>
 
-          {/* Separate Claim Box on the main page for Points When Someone Uses YOUR Code */}
-          <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <Gift className="w-4 h-4 text-emerald-600" />
-                <span>Claim Points When Someone Uses Your Code ({networkathon.myShareCode})</span>
-              </div>
-              <p className="text-[11px] text-slate-600">
-                Unregistered user = <strong className="text-slate-900">+5 pts</strong> ·
-                Registered user = <strong className="text-emerald-700">+100 pts</strong>
-              </p>
-              {referralFeedback && (
-                <p className="text-xs font-medium text-emerald-800 pt-0.5">
-                  {referralFeedback}
-                </p>
-              )}
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-mono font-semibold text-emerald-700">
-                Pending: {networkathon.pendingReferralPoints || 0} pts
-              </span>
-              <button
-                type="button"
-                onClick={handleClaimReferralPoints}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
-              >
-                Claim Code Points
-              </button>
-            </div>
-          </div>
+          {showReferralModal &&
+            createPortal(
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+                <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-2xl animate-pop-in">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                      <Gift className="w-4 h-4 text-emerald-600" />
+                      <span>Claim Code Points</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowReferralModal(false)}
+                      className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer"
+                      aria-label="Close popup"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="text-xs font-semibold text-slate-900">
+                      When Someone Uses Your Code ({networkathon.myShareCode})
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      Unregistered user = <strong className="text-slate-900">+5 pts</strong> ·
+                      Registered user = <strong className="text-emerald-700">+100 pts</strong>
+                    </p>
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                      <span className="text-xs text-emerald-800 font-medium">Pending Points</span>
+                      <span className="text-sm font-mono font-bold text-emerald-700">
+                        {networkathon.pendingReferralPoints || 0} pts
+                      </span>
+                    </div>
+                    {referralFeedback && (
+                      <p className="text-xs font-medium text-emerald-800">
+                        {referralFeedback}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleClaimReferralPoints}
+                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Claim Code Points
+                    </button>
+                  </div>
+                </div>
+              </div>,
+              document.body,
+            )}
 
           {showSupportModal &&
             createPortal(
@@ -470,9 +500,11 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                   <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px]">
                     <span className="font-semibold text-amber-800 flex items-center gap-1.5">
                       <Flame className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Code Streak: {networkathon.streak ?? networkathon.redeemedCodes.length} day(s)</span>
+                      <span>Code Streak</span>
                     </span>
-                    <span className="text-amber-700">Missing a day never resets your streak!</span>
+                    <span className="font-mono font-bold text-amber-800">
+                      {networkathon.streak ?? networkathon.redeemedCodes.length} day(s)
+                    </span>
                   </div>
 
                   <input
@@ -747,7 +779,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                 </span>
               </div>
               <p className="text-xs text-amber-800 leading-relaxed">
-                Members with the <strong>highest daily code-entry streak</strong> also win special bonus rewards! Missing a day never resets your streak — your count continues from where you left off (Dec 20, 2026 – Jan 20, 2027).
+                Members with the <strong>highest daily code-entry streak</strong> also win special bonus rewards! (Dec 20, 2026 – Jan 20, 2027).
               </p>
             </div>
           </div>
