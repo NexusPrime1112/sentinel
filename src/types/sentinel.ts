@@ -124,6 +124,7 @@ export interface Community {
   inviteCode: string;
   accentColor: string;
   joined: boolean;
+  verified?: boolean;
   rank: number;
   communityPoints: number;
   channels: CommunityChannel[];

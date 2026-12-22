@@ -6,40 +6,60 @@ const PORT = Number(process.env.PORT || 4455);
 const REPO = process.env.GITHUB_DATA_REPO || 'sifihub/sentinel-data';
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const ADMIN_HTML = 'C:\\Users\\HP\\Desktop\\Sentinel-Admin\\Sentinel-Admin.html';
-const LOCAL_DB = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), 'local_users.json');
+const BASE_DIR = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'));
+const LOCAL_DB = path.join(BASE_DIR, 'local_db.json');
 
-function readLocalUsers() {
+const DEFAULT_DB = {
+  users: [
+    { id: 'SNT-8F3A-92C1', name: 'Alex Mercer', email: 'alex@sentinel.network', role: 'Regional Leader', points: 350, phone: '', gradYear: '2026', location: 'Bengaluru, India', joinedAt: '2026-12-04', status: 'active' },
+    { id: 'SNT-4B19-77D2', name: 'Elena Vance', email: 'elena@sentinel.network', role: 'Community Leader', points: 250, phone: '', gradYear: '2025', location: 'Mumbai, India', joinedAt: '2026-12-09', status: 'active' },
+    { id: 'SNT-9C02-31E8', name: 'Marcus Chen', email: 'marcus@sentinel.network', role: 'Community Promoter', points: 150, phone: '', gradYear: '2027', location: 'Delhi, India', joinedAt: '2026-12-12', status: 'active' },
+    { id: 'SNT-2E71-65B0', name: 'Priya Nair', email: 'priya@sentinel.network', role: 'Community Media Manager', points: 200, phone: '', gradYear: '2026', location: 'Kochi, India', joinedAt: '2026-12-15', status: 'active' },
+  ],
+  applications: [],
+  communities: [
+    { id: 'SNT-COM-1001', name: 'Sentinel Commons', platform: 'Web / Sentinel', members: 128, ageDays: 42, status: 'CONFIRMED', verified: true, inviteCode: 'SNT-COMMONS-2026' },
+    { id: 'SNT-COM-1002', name: 'Midnight Cinema Guild', platform: 'Web / Sentinel', members: 84, ageDays: 36, status: 'CONFIRMED', verified: true, inviteCode: 'SNT-CINEMA-2026' },
+    { id: 'SNT-COM-1003', name: 'Cloud Arcade Collective', platform: 'Web / Sentinel', members: 61, ageDays: 18, status: 'PENDING_REVIEW', verified: false, inviteCode: 'SNT-ARCADE-2026' },
+  ],
+  opportunities: [
+    { id: 'OPP-01', category: 'Hackathon', title: 'Networkathon 2026 — Global Edge Sprint', dates: 'Dec 15 – Dec 31, 2026', status: 'LIVE' },
+    { id: 'OPP-02', category: 'Social', title: 'Earn via Posts (100+ Followers)', dates: 'Starts Jan 5, 2027', status: 'UPCOMING' },
+    { id: 'OPP-03', category: 'Crypto', title: 'Crypto Build in Public (0 Funds Needed)', dates: 'Starts Jan 5, 2027 • Meeting Jan 6', status: 'UPCOMING' },
+  ],
+  announcements: [],
+};
+
+function readLocalDb() {
   try {
     if (fs.existsSync(LOCAL_DB)) {
-      return JSON.parse(fs.readFileSync(LOCAL_DB, 'utf8')).users || [];
+      return { ...DEFAULT_DB, ...JSON.parse(fs.readFileSync(LOCAL_DB, 'utf8')) };
     }
   } catch {
     // ignore
   }
-  return [];
+  return DEFAULT_DB;
 }
 
-function writeLocalUsers(users) {
-  fs.writeFileSync(LOCAL_DB, JSON.stringify({ users, updatedAt: new Date().toISOString() }, null, 2) + '\n', 'utf8');
+function writeLocalDb(db) {
+  fs.writeFileSync(LOCAL_DB, JSON.stringify(db, null, 2) + '\n', 'utf8');
 }
 
-async function githubGetUsers() {
-  if (!TOKEN) return { users: readLocalUsers(), sha: null };
-  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/data/users.json`, {
+async function githubGetFile(filePath) {
+  if (!TOKEN) return null;
+  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${filePath}`, {
     headers: { Authorization: `token ${TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'SentinelServer' },
   });
-  if (!res.ok) return { users: readLocalUsers(), sha: null };
+  if (!res.ok) return null;
   const data = await res.json();
-  const parsed = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
-  writeLocalUsers(parsed.users || []);
-  return { users: parsed.users || [], sha: data.sha };
+  return { sha: data.sha, data: JSON.parse(Buffer.from(data.content, 'base64').toString('utf8')) };
 }
 
-async function githubPutUsers(users, sha, message) {
-  writeLocalUsers(users);
-  if (!TOKEN) return true;
-  const content = Buffer.from(JSON.stringify({ users, updatedAt: new Date().toISOString() }, null, 2) + '\n', 'utf8').toString('base64');
-  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/data/users.json`, {
+async function githubPutFile(filePath, obj, message) {
+  if (!TOKEN) return false;
+  const existing = await githubGetFile(filePath);
+  const content = Buffer.from(JSON.stringify(obj, null, 2) + '\n', 'utf8').toString('base64');
+  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${filePath}`, {
     method: 'PUT',
     headers: {
       Authorization: `token ${TOKEN}`,
@@ -47,7 +67,7 @@ async function githubPutUsers(users, sha, message) {
       'User-Agent': 'SentinelServer',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ message, content, ...(sha ? { sha } : {}) }),
+    body: JSON.stringify({ message, content, ...(existing?.sha ? { sha: existing.sha } : {}) }),
   });
   return res.ok;
 }
@@ -91,17 +111,33 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, repo: REPO, githubConfigured: Boolean(TOKEN) });
     }
 
-    if (url.pathname === '/api/users' && req.method === 'GET') {
-      const { users } = await githubGetUsers();
-      return sendJson(res, 200, { users });
+    if (url.pathname === '/api/db' && req.method === 'GET') {
+      const db = readLocalDb();
+      if (TOKEN) {
+        const usersFile = await githubGetFile('data/users.json');
+        const appsFile = await githubGetFile('data/applications.json');
+        if (usersFile?.data?.users) db.users = usersFile.data.users;
+        if (appsFile?.data?.applications) db.applications = appsFile.data.applications;
+        writeLocalDb(db);
+      }
+      return sendJson(res, 200, db);
+    }
+
+    if (url.pathname === '/api/db' && req.method === 'POST') {
+      const db = await readBody(req);
+      writeLocalDb(db);
+      if (TOKEN) {
+        await githubPutFile('data/users.json', { users: db.users || [], updatedAt: new Date().toISOString() }, 'chore(admin): push users');
+        await githubPutFile('data/applications.json', { applications: db.applications || [], updatedAt: new Date().toISOString() }, 'chore(admin): push applications');
+      }
+      return sendJson(res, 200, { ok: true });
     }
 
     if (url.pathname === '/api/register' && req.method === 'POST') {
-      const body = await readBody(req);
-      const { name, email, password } = body;
+      const { name, email, password } = await readBody(req);
       if (!name || !email || !password) return sendJson(res, 400, { error: 'Name, email & password required' });
-      const { users, sha } = await githubGetUsers();
-      if (users.some((u) => u.email?.toLowerCase() === email.trim().toLowerCase())) {
+      const db = readLocalDb();
+      if (db.users.some((u) => u.email?.toLowerCase() === email.trim().toLowerCase())) {
         return sendJson(res, 409, { error: 'Email already registered' });
       }
       const newUser = {
@@ -114,38 +150,40 @@ const server = http.createServer(async (req, res) => {
         phone: '',
         gradYear: '',
         location: '',
+        joinedAt: new Date().toISOString().slice(0, 10),
         status: 'active',
       };
-      users.unshift(newUser);
-      await githubPutUsers(users, sha, `feat(auth): register ${newUser.email}`);
+      db.users.unshift(newUser);
+      writeLocalDb(db);
+      if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(auth): register ${newUser.email}`);
       return sendJson(res, 200, { user: newUser });
-    }
-
-    if (url.pathname === '/api/login' && req.method === 'POST') {
-      const body = await readBody(req);
-      const idOrEmail = (body.idOrEmail || '').trim().toLowerCase();
-      const password = body.password || '';
-      const { users } = await githubGetUsers();
-      const found = users.find((u) => u.email?.toLowerCase() === idOrEmail || u.id?.toLowerCase() === idOrEmail);
-      if (!found) return sendJson(res, 404, { error: 'User not found' });
-      if (found.password && found.password !== password) return sendJson(res, 401, { error: 'Incorrect password' });
-      return sendJson(res, 200, { user: found });
     }
 
     if (url.pathname === '/api/profile' && req.method === 'POST') {
       const body = await readBody(req);
-      const { users, sha } = await githubGetUsers();
-      const idx = users.findIndex((u) => u.id === body.identityKey || u.email?.toLowerCase() === body.email?.toLowerCase());
-      if (idx === -1) return sendJson(res, 404, { error: 'User not found' });
-      users[idx] = {
-        ...users[idx],
-        name: body.displayName || users[idx].name,
-        phone: body.phone || '',
-        gradYear: body.graduationYear || '',
-        location: [body.city, body.state, body.country].filter(Boolean).join(', '),
-      };
-      await githubPutUsers(users, sha, `chore(profile): update ${users[idx].email}`);
-      return sendJson(res, 200, { ok: true, user: users[idx] });
+      const db = readLocalDb();
+      const idx = db.users.findIndex((u) => u.id === body.identityKey || u.email?.toLowerCase() === body.email?.toLowerCase());
+      if (idx !== -1) {
+        db.users[idx] = {
+          ...db.users[idx],
+          name: body.displayName || db.users[idx].name,
+          phone: body.phone || '',
+          gradYear: body.graduationYear || '',
+          location: [body.city, body.state, body.country].filter(Boolean).join(', '),
+        };
+        writeLocalDb(db);
+        if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `chore(profile): update ${db.users[idx].email}`);
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (url.pathname === '/api/apply' && req.method === 'POST') {
+      const app = await readBody(req);
+      const db = readLocalDb();
+      db.applications.unshift({ ...app, status: app.status || 'PENDING_REVIEW' });
+      writeLocalDb(db);
+      if (TOKEN) await githubPutFile('data/applications.json', { applications: db.applications, updatedAt: new Date().toISOString() }, `feat(apply): ${app.id || 'new'}`);
+      return sendJson(res, 200, { ok: true });
     }
 
     return sendJson(res, 404, { error: 'Not found' });
@@ -155,5 +193,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Sentinel Local Backend & Admin Server running at http://127.0.0.1:${PORT}`);
+  console.log(`Sentinel Master Super Admin Server running at http://127.0.0.1:${PORT}/admin`);
 });

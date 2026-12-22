@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  BadgeCheck,
   Check,
   Compass,
   Copy,
@@ -542,8 +543,14 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
                 </div>
                 <div className="pt-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-base font-bold text-slate-900">
-                      {activeCommunity.name}
+                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>{activeCommunity.name}</span>
+                      {activeCommunity.verified && (
+                        <BadgeCheck
+                          className="w-4 h-4 text-blue-600 shrink-0"
+                          aria-label="Verified Community"
+                        />
+                      )}
                     </h2>
                     {activeCommunity.visibility === 'private' && (
                       <Lock className="w-3.5 h-3.5 text-amber-600" />

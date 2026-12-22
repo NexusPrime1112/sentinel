@@ -291,6 +291,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
     id: 'comm-sentinel-core',
     name: 'Sentinel Commons',
     slug: 'sentinel-commons',
+    verified: true,
     category: 'Decentralized Social',
     description:
       'Official user-owned community hub for Sentinel members, announcements, and Community Wars.',
@@ -407,6 +408,7 @@ export const INITIAL_COMMUNITIES: Community[] = [
     id: 'comm-cinema-club',
     name: 'Midnight Cinema Guild',
     slug: 'midnight-cinema',
+    verified: true,
     category: 'Movies & Watch Parties',
     description:
       'Curated sci-fi, thriller, and indie film club with synchronized weekend watch rooms.',

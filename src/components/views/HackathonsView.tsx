@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Award,
+  BadgeCheck,
   Check,
   Copy,
   Crown,
@@ -414,8 +415,14 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                   >
                     {comm.name.slice(0, 2).toUpperCase()}
                   </div>
-                  <div className="text-sm font-semibold text-slate-900">
-                    {comm.name}
+                  <div className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+                    <span>{comm.name}</span>
+                    {comm.verified && (
+                      <BadgeCheck
+                        className="w-4 h-4 text-blue-600 shrink-0"
+                        aria-label="Verified Community"
+                      />
+                    )}
                   </div>
                 </div>
                 <div className="text-[11px] text-slate-600">
