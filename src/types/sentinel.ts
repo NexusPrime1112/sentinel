@@ -163,6 +163,8 @@ export interface NetworkathonState {
   isRegisteredUser: boolean;
   lastCodeEnteredDate: string | null;
   redeemedCodes: { code: string; pointsAwarded: number; date: string }[];
+  pendingReferralPoints?: number;
+  claimedReferralPoints?: number;
 }
 
 export interface UserProfile {

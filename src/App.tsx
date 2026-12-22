@@ -610,6 +610,7 @@ export const App: React.FC = () => {
                 wars={wars}
                 networkathon={networkathon}
                 isSignedIn={isSignedIn}
+                apiBase={API_BASE}
                 onOpenAuth={() => setShowAuthModal(true)}
                 onUpdateNetworkathon={handleUpdateNetworkathon}
                 onUpdateWars={handleUpdateWars}

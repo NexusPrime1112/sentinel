@@ -34,6 +34,7 @@ interface HackathonsViewProps {
   wars: CommunityWar[];
   networkathon: NetworkathonState;
   isSignedIn: boolean;
+  apiBase?: string;
   onOpenAuth: () => void;
   onUpdateNetworkathon: (next: NetworkathonState) => void;
   onUpdateWars: (next: CommunityWar[]) => void;
@@ -48,6 +49,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
   wars,
   networkathon,
   isSignedIn,
+  apiBase,
   onOpenAuth,
   onUpdateNetworkathon,
   onUpdateWars,
@@ -159,11 +161,70 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
     if (myCommunity) {
       onBoostCommunityPoints(myCommunity.id, awarded);
     }
+    if (apiBase) {
+      fetch(`${apiBase}/api/redeem`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          targetCode: cleaned,
+          supporterEmail: userProfile.email,
+          isRegistered: isSignedIn,
+        }),
+      }).catch(() => {});
+    }
     setCodeInput('');
     setFeedback({
       type: 'success',
       text: `Code ${cleaned} verified! +50 points added to your score & your community's rank points.`,
     });
+  };
+
+  const [referralFeedback, setReferralFeedback] = useState<string | null>(null);
+
+  const handleClaimReferralPoints = async () => {
+    let claimable = networkathon.pendingReferralPoints || 0;
+    if (apiBase && isSignedIn) {
+      try {
+        const res = await fetch(`${apiBase}/api/claim-referral`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: userProfile.email,
+            identityKey: userProfile.identityKey,
+            shareCode: networkathon.myShareCode,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.claimed === 'number') {
+            claimable += data.claimed;
+          }
+        }
+      } catch {
+        // ignore network error
+      }
+    }
+
+    if (claimable <= 0) {
+      setReferralFeedback(
+        'No pending code-used points right now. Share your code to earn +100 pts (registered) or +5 pts (unregistered)!',
+      );
+      return;
+    }
+
+    onUpdateNetworkathon({
+      ...networkathon,
+      points: networkathon.points + claimable,
+      pendingReferralPoints: 0,
+      claimedReferralPoints:
+        (networkathon.claimedReferralPoints || 0) + claimable,
+    });
+    if (myCommunity) {
+      onBoostCommunityPoints(myCommunity.id, claimable);
+    }
+    setReferralFeedback(
+      `Claimed +${claimable} points from members who used your code!`,
+    );
   };
 
   const handleOwnerStartWar = (e: React.FormEvent) => {
@@ -360,6 +421,37 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
               )}
             </form>
           )}
+
+          {/* Separate Claim Box for Points When Someone Uses YOUR Code */}
+          <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <Gift className="w-4 h-4 text-emerald-600" />
+                <span>Claim Points When Someone Uses Your Code ({networkathon.myShareCode})</span>
+              </div>
+              <p className="text-[11px] text-slate-600">
+                Unregistered user uses your code = <strong className="text-slate-900">+5 pts</strong> ·
+                Registered user uses your code = <strong className="text-emerald-700">+100 pts</strong>
+              </p>
+              {referralFeedback && (
+                <p className="text-xs font-medium text-emerald-800 pt-0.5">
+                  {referralFeedback}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-mono font-semibold text-emerald-700">
+                Pending: {networkathon.pendingReferralPoints || 0} pts
+              </span>
+              <button
+                type="button"
+                onClick={handleClaimReferralPoints}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+              >
+                Claim Code Points
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

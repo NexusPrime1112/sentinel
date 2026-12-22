@@ -217,6 +217,40 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
+    if (url.pathname === '/api/redeem' && req.method === 'POST') {
+      const { targetCode, isRegistered } = await readBody(req);
+      const code = (targetCode || '').trim().toUpperCase();
+      if (!code) return sendJson(res, 400, { error: 'Missing targetCode' });
+      const db = await loadDbWithGitHub();
+      const ownerIdx = db.users.findIndex((u) => {
+        const tag = (u.name || 'USER').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'USER';
+        const expected = `NET-${tag}-${(u.id || '').slice(4, 8)}`;
+        return expected === code || (u.shareCode || '').toUpperCase() === code;
+      });
+      const reward = isRegistered ? 100 : 5;
+      if (ownerIdx !== -1) {
+        db.users[ownerIdx].pendingReferralPoints = (db.users[ownerIdx].pendingReferralPoints || 0) + reward;
+        writeLocalDb(db);
+        if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(referral): +${reward} pending for ${db.users[ownerIdx].email}`);
+      }
+      return sendJson(res, 200, { ok: true, reward });
+    }
+
+    if (url.pathname === '/api/claim-referral' && req.method === 'POST') {
+      const { email, identityKey } = await readBody(req);
+      const db = await loadDbWithGitHub();
+      const idx = db.users.findIndex((u) => u.id === identityKey || u.email?.toLowerCase() === (email || '').toLowerCase());
+      if (idx === -1) return sendJson(res, 200, { claimed: 0 });
+      const claimed = db.users[idx].pendingReferralPoints || 0;
+      if (claimed > 0) {
+        db.users[idx].points = (db.users[idx].points || 0) + claimed;
+        db.users[idx].pendingReferralPoints = 0;
+        writeLocalDb(db);
+        if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(referral): claimed +${claimed} for ${db.users[idx].email}`);
+      }
+      return sendJson(res, 200, { claimed });
+    }
+
     if (url.pathname === '/api/apply' && req.method === 'POST') {
       const app = await readBody(req);
       const db = await loadDbWithGitHub();
