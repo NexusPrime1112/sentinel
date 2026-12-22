@@ -398,84 +398,99 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
           </div>
 
           {showSupportModal && (
-            <form
-              onSubmit={handleRedeemCode}
-              className="p-4 rounded-xl bg-slate-50 border border-emerald-600/40 space-y-3"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <Ticket className="w-4 h-4 text-emerald-600" />
-                  <span>
-                    Claim Daily Points — Enter Member Code (1 code/day · +50 pts for registered users)
-                  </span>
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
+              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-2xl animate-pop-in">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                    <Ticket className="w-4 h-4 text-emerald-600" />
+                    <span>Claim Daily &amp; Code-Used Points</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowSupportModal(false)}
+                    className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer"
+                    aria-label="Close popup"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-                <span className="text-[11px] font-mono text-emerald-700">
-                  {alreadyRedeemedToday ? 'Used today' : '1 remaining today'}
-                </span>
-              </div>
 
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  value={codeInput}
-                  disabled={alreadyRedeemedToday}
-                  onChange={(e) => setCodeInput(e.target.value)}
-                  placeholder="Enter member code (e.g. NET-SAM-9921)"
-                  className="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono text-slate-900 disabled:opacity-60 focus:outline-none focus:border-emerald-600"
-                />
-                <button
-                  type="submit"
-                  disabled={alreadyRedeemedToday}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold cursor-pointer"
+                {/* Box 1: Enter Someone Else's Code (+50 pts) */}
+                <form
+                  onSubmit={handleRedeemCode}
+                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
                 >
-                  {alreadyRedeemedToday ? 'Redeemed Today' : 'Submit Code'}
-                </button>
-              </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-900">
+                      Enter Member Code (1 code/day · +50 pts)
+                    </span>
+                    <span className="text-[11px] font-mono text-emerald-700">
+                      {alreadyRedeemedToday ? 'Used today' : '1 remaining today'}
+                    </span>
+                  </div>
 
-              {feedback && (
-                <div
-                  className={`text-xs font-medium ${
-                    feedback.type === 'success'
-                      ? 'text-emerald-700'
-                      : 'text-rose-600'
-                  }`}
-                >
-                  {feedback.text}
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={codeInput}
+                      disabled={alreadyRedeemedToday}
+                      onChange={(e) => setCodeInput(e.target.value)}
+                      placeholder="Enter member code (e.g. NET-SAM-9921)"
+                      className="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono text-slate-900 disabled:opacity-60 focus:outline-none focus:border-emerald-600"
+                    />
+                    <button
+                      type="submit"
+                      disabled={alreadyRedeemedToday}
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      {alreadyRedeemedToday ? 'Redeemed Today' : 'Submit Code'}
+                    </button>
+                  </div>
+
+                  {feedback && (
+                    <div
+                      className={`text-xs font-medium ${
+                        feedback.type === 'success'
+                          ? 'text-emerald-700'
+                          : 'text-rose-600'
+                      }`}
+                    >
+                      {feedback.text}
+                    </div>
+                  )}
+                </form>
+
+                {/* Box 2: Claim Points When Someone Uses YOUR Code */}
+                <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+                  <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <Gift className="w-4 h-4 text-emerald-600" />
+                    <span>When Others Use Your Code ({networkathon.myShareCode})</span>
+                  </div>
+                  <p className="text-[11px] text-slate-600">
+                    Unregistered user = <strong className="text-slate-900">+5 pts</strong> ·
+                    Registered user = <strong className="text-emerald-700">+100 pts</strong>
+                  </p>
+                  {referralFeedback && (
+                    <p className="text-xs font-medium text-emerald-800">
+                      {referralFeedback}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-mono font-semibold text-emerald-700">
+                      Pending: {networkathon.pendingReferralPoints || 0} pts
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleClaimReferralPoints}
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Claim Code Points
+                    </button>
+                  </div>
                 </div>
-              )}
-            </form>
+              </div>
+            </div>
           )}
-
-          {/* Separate Claim Box for Points When Someone Uses YOUR Code */}
-          <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <Gift className="w-4 h-4 text-emerald-600" />
-                <span>Claim Points When Someone Uses Your Code ({networkathon.myShareCode})</span>
-              </div>
-              <p className="text-[11px] text-slate-600">
-                Unregistered user uses your code = <strong className="text-slate-900">+5 pts</strong> ·
-                Registered user uses your code = <strong className="text-emerald-700">+100 pts</strong>
-              </p>
-              {referralFeedback && (
-                <p className="text-xs font-medium text-emerald-800 pt-0.5">
-                  {referralFeedback}
-                </p>
-              )}
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-mono font-semibold text-emerald-700">
-                Pending: {networkathon.pendingReferralPoints || 0} pts
-              </span>
-              <button
-                type="button"
-                onClick={handleClaimReferralPoints}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
-              >
-                Claim Code Points
-              </button>
-            </div>
-          </div>
         </div>
       )}
 

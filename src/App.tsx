@@ -731,42 +731,37 @@ export const App: React.FC = () => {
 
       {/* Direct On-Load / Reload Announcements Popup */}
       {!showAuthModal && showWelcomePopup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xl animate-pop-in">
-            <div className="relative bg-gradient-to-r from-emerald-50 via-white to-slate-50 border-b border-slate-200 p-6 text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-xs">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl animate-pop-in">
+            <div className="relative bg-gradient-to-r from-emerald-50 via-white to-slate-50 border-b border-slate-200 p-4 sm:p-5 text-slate-900">
               <button
                 type="button"
                 onClick={() => setShowWelcomePopup(false)}
-                className="absolute top-4 right-4 p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
                 aria-label="Close popup"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex items-center gap-3 pr-8">
                 <img
                   src="./images/hero-networkathon.svg"
                   alt="Sentinel Hackathons"
-                  className="w-28 h-16 rounded-xl object-cover border border-slate-200 shadow-sm shrink-0"
+                  className="w-20 h-12 rounded-lg object-cover border border-slate-200 shadow-xs shrink-0 hidden sm:block"
                 />
-                <div className="space-y-1.5 pr-6">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-[11px] font-semibold text-emerald-800">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-[10px] font-semibold text-emerald-800">
                     <Sparkles className="w-3 h-3" />
                     <span>UPCOMING HACKATHONS · JAN 5TH</span>
                   </div>
-                  <h2 className="text-xl font-bold tracking-tight text-slate-900">
+                  <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
                     New Earning Opportunities on Sentinel
                   </h2>
-                  <p className="text-xs text-slate-600">
-                    Join early, build your followers or launch your own crypto
-                    idea with full support.
-                  </p>
                 </div>
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-4 sm:p-5 space-y-3.5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-600/50 space-y-2.5 hover:-translate-y-1 transition-all duration-200">
                   <div className="flex items-center justify-between gap-2">

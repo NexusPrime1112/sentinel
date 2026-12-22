@@ -22,7 +22,7 @@ interface OpportunitiesViewProps {
 
 const EVENTS_CALENDAR = [
   {
-    date: 'Dec 15 – 31, 2026',
+    date: 'Dec 20, 2026 – Jan 6, 2027',
     title: 'Networkathon 2026 (Baylight Community)',
     status: 'Live Now',
   },

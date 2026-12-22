@@ -95,6 +95,7 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
   >('looking-for-team');
   const [teamNotes, setTeamNotes] = useState('');
   const [socialHandle, setSocialHandle] = useState('');
+  const [wantCryptoRewards, setWantCryptoRewards] = useState(false);
   const [justSubmitted, setJustSubmitted] =
     useState<HackathonApplication | null>(null);
 
@@ -103,12 +104,11 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      !applicantName.trim() ||
-      !applicantEmail.trim() ||
-      !ideaTitle.trim() ||
-      !ideaPitch.trim()
-    ) {
+    const isSocialPromo = selectedTrack === 'earn-posts';
+    if (!applicantName.trim() || !applicantEmail.trim()) {
+      return;
+    }
+    if (!isSocialPromo && (!ideaTitle.trim() || !ideaPitch.trim())) {
       return;
     }
     const newApp: HackathonApplication = {
@@ -122,10 +122,14 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
       applicantEmail: applicantEmail.trim(),
       applicantPhone: applicantPhone.trim() || undefined,
       applicantDid: userProfile.identityKey,
-      ideaTitle: ideaTitle.trim(),
-      ideaPitch: ideaPitch.trim(),
+      ideaTitle: isSocialPromo
+        ? `Social Promotion (${socialHandle.trim() || applicantName.trim()})`
+        : ideaTitle.trim(),
+      ideaPitch: isSocialPromo
+        ? `Role: ${teamStatus === 'have-team' ? 'Team Leader (50+ team)' : 'Member'}${wantCryptoRewards ? ' • Wants Crypto Rewards' : ''}`
+        : ideaPitch.trim(),
       teamStatus,
-      teamNotes: teamNotes.trim(),
+      teamNotes: `${teamNotes.trim()}${wantCryptoRewards ? ' [Interested in Crypto Rewards]' : ''}`.trim(),
       socialHandle: socialHandle.trim(),
       submittedAt: new Date().toLocaleString(),
       status: 'Submitted',
@@ -310,87 +314,98 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
             </label>
           </div>
 
-          <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-slate-900">
-              Project / Crypto Idea Title *
-            </span>
-            <input
-              type="text"
-              required
-              value={ideaTitle}
-              onChange={(e) => setIdeaTitle(e.target.value)}
-              placeholder={
-                selectedTrack === 'crypto-build'
-                  ? 'e.g. EcoPulse Token — Community Carbon Rewards'
-                  : 'e.g. My Hackathon Entry Title'
-              }
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
-            />
-          </label>
+          {selectedTrack !== 'earn-posts' && (
+            <>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-slate-900">
+                  Project / Crypto Idea Title *
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={ideaTitle}
+                  onChange={(e) => setIdeaTitle(e.target.value)}
+                  placeholder={
+                    selectedTrack === 'crypto-build'
+                      ? 'e.g. EcoPulse Token — Community Carbon Rewards'
+                      : 'e.g. My Hackathon Entry Title'
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
+                />
+              </label>
 
-          <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-slate-900">
-              Idea Pitch &amp; What Support You Need *
-            </span>
-            <textarea
-              required
-              rows={4}
-              value={ideaPitch}
-              onChange={(e) => setIdeaPitch(e.target.value)}
-              placeholder="Describe your idea in a few lines. Remember: 0 funds needed — tell us what you want to launch and how we can fund & promote it!"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900 resize-none"
-            />
-          </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-slate-900">
+                  Idea Pitch &amp; What Support You Need *
+                </span>
+                <textarea
+                  required
+                  rows={4}
+                  value={ideaPitch}
+                  onChange={(e) => setIdeaPitch(e.target.value)}
+                  placeholder="Describe your idea in a few lines. Remember: 0 funds needed — tell us what you want to launch and how we can fund & promote it!"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900 resize-none"
+                />
+              </label>
+            </>
+          )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-3">
             <div className="space-y-1.5">
               <span className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Team Status</span>
+                <span>Team &amp; Leadership Role</span>
               </span>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setTeamStatus('looking-for-team')}
-                  className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer text-left ${
                     teamStatus === 'looking-for-team'
                       ? 'bg-emerald-600/20 border-emerald-600 text-emerald-700'
                       : 'bg-slate-50 border-slate-200 text-slate-600'
                   }`}
                 >
-                  Finding a Team
+                  <div>Join Members</div>
+                  <div className="text-[10px] font-normal opacity-80">
+                    Participate &amp; earn directly
+                  </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setTeamStatus('have-team')}
-                  className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer text-left ${
                     teamStatus === 'have-team'
                       ? 'bg-emerald-600/20 border-emerald-600 text-emerald-700'
                       : 'bg-slate-50 border-slate-200 text-slate-600'
                   }`}
                 >
-                  Have a Team
+                  <div>Lead a Team (Leadership Role)</div>
+                  <div className="text-[10px] font-normal opacity-80">
+                    Leaders get a cut in every promotion (must have a team of 50)
+                  </div>
                 </button>
               </div>
             </div>
 
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-slate-900">
-                Team Members / Roles Needed
-              </span>
+            <label className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
               <input
-                type="text"
-                value={teamNotes}
-                onChange={(e) => setTeamNotes(e.target.value)}
-                placeholder="e.g. Need 1 smart contract dev & 1 designer"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
+                type="checkbox"
+                checked={wantCryptoRewards}
+                onChange={(e) => setWantCryptoRewards(e.target.checked)}
+                className="w-4 h-4 accent-emerald-600 rounded"
               />
+              <span className="text-xs font-semibold text-slate-900">
+                Interested in Crypto — Want Crypto Rewards
+              </span>
             </label>
           </div>
 
           <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
             <span className="text-[11px] text-slate-600">
-              0 entry fee • 0 funds needed • Instant registration receipt
+              {selectedTrack === 'earn-posts'
+                ? 'Just 100 followers needed in social media • 0 entry fee'
+                : '0 entry fee • 0 funds needed • Instant registration receipt'}
             </span>
             <button
               type="submit"
@@ -450,7 +465,8 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 </div>
                 <p className="text-[11px] text-slate-600">
                   Official WhatsApp channel for Earn via Posts updates &amp;
-                  campaigns.
+                  campaigns. Multiple channels are updated automatically
+                  whenever a channel gets full!
                 </p>
                 <a
                   href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"

@@ -25,7 +25,7 @@ const DEFAULT_DB = {
   applications: [],
   communities: [],
   opportunities: [
-    { id: 'OPP-01', category: 'Hackathon', title: 'Networkathon 2026 — Global Edge Sprint', dates: 'Dec 15 – Dec 31, 2026', description: 'Started by Baylight Community. +50 pts per daily support code for registered users only.', linkLabel: 'Open Public Site', linkUrl: 'https://nexusprime1112.github.io/sentinel/', status: 'LIVE' },
+    { id: 'OPP-01', category: 'Hackathon', title: 'Networkathon 2026 — Global Edge Sprint', dates: 'Dec 20, 2026 – Jan 6, 2027', description: 'Started by Baylight Community. +50 pts per daily support code for registered users only.', linkLabel: 'Open Public Site', linkUrl: 'https://nexusprime1112.github.io/sentinel/', status: 'LIVE' },
     { id: 'OPP-02', category: 'Social', title: 'Next Hackathon — Earn via Posts', dates: 'Announcing Jan 5, 2027', description: 'Just 100 followers needed — join now and earn; more followers = more rewards.', linkLabel: 'WhatsApp Channel', linkUrl: 'https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D', status: 'UPCOMING' },
     { id: 'OPP-03', category: 'Crypto', title: 'Crypto Build in Public Hackathon', dates: 'Launches Jan 5, 2027 • Meeting Jan 6, 2027 (4:55–5:55 PM)', description: 'Apply even with 0 funds — we provide the funds and promote your launch! You find the team.', linkLabel: 'Meeting Details & RSVP', linkUrl: 'https://calendar.app.google/fRx5u6ByZirH3LsY6', status: 'UPCOMING' },
   ],
