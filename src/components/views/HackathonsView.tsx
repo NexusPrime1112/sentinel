@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Award,
   BadgeCheck,
@@ -437,8 +438,9 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
             </div>
           </div>
 
-          {showSupportModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          {showSupportModal &&
+            createPortal(
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
               <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-2xl animate-pop-in">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
@@ -502,8 +504,9 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                   )}
                 </form>
               </div>
-            </div>
-          )}
+            </div>,
+              document.body,
+            )}
         </div>
       )}
 
@@ -581,8 +584,9 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
       </div>
 
       {/* Rewards & Upcoming Hackathons Modal */}
-      {showRewardsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+      {showRewardsModal &&
+        createPortal(
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
           <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl animate-pop-in">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -747,8 +751,9 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
               </p>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
 
       {/* Community Wars (Owner-Initiated by Rank + Progress Bars) */}
       <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
