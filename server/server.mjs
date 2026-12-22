@@ -215,9 +215,10 @@ const server = http.createServer(async (req, res) => {
         db.users[idx] = {
           ...db.users[idx],
           name: body.displayName || db.users[idx].name,
-          phone: body.phone || '',
-          gradYear: body.graduationYear || '',
-          location: [body.city, body.state, body.country].filter(Boolean).join(', '),
+          phone: body.phone ?? db.users[idx].phone ?? '',
+          gradYear: body.graduationYear ?? db.users[idx].gradYear ?? '',
+          ...(typeof body.points === 'number' ? { points: body.points } : {}),
+          location: [body.city, body.state, body.country].filter(Boolean).join(', ') || db.users[idx].location || '',
         };
         writeLocalDb(db);
         if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `chore(profile): update ${db.users[idx].email}`);

@@ -175,11 +175,15 @@ export const App: React.FC = () => {
       .catch(() => {});
   }, []);
 
-  const completeSignIn = (profileToUse: UserProfile) => {
+  const completeSignIn = (
+    profileToUse: UserProfile,
+    netOverride?: Partial<NetworkathonState>,
+  ) => {
     setUserProfile(profileToUse);
     saveStored(STORAGE_KEYS.profile, profileToUse);
     const nextNet: NetworkathonState = {
       ...networkathon,
+      ...netOverride,
       isRegisteredUser: true,
     };
     setNetworkathon(nextNet);
@@ -240,7 +244,12 @@ export const App: React.FC = () => {
               const nextUsers = [remoteProfile, ...registeredUsers];
               setRegisteredUsers(nextUsers);
               saveStored(STORAGE_KEYS.users, nextUsers);
-              completeSignIn(remoteProfile);
+              const tag = (u.name || 'USER').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'USER';
+              completeSignIn(remoteProfile, {
+                points: typeof u.points === 'number' ? u.points : 0,
+                myShareCode: `NET-${tag}-${(u.id || '0000').slice(4, 8)}`,
+                redeemedCodes: [],
+              });
               return;
             }
           }
@@ -296,7 +305,13 @@ export const App: React.FC = () => {
         }),
       }).catch(() => {});
     }
-    completeSignIn(nextProfile);
+    const tag = authName.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'USER';
+    completeSignIn(nextProfile, {
+      points: 0,
+      myShareCode: `NET-${tag}-${newId.slice(4, 8)}`,
+      lastCodeEnteredDate: null,
+      redeemedCodes: [],
+    });
   };
 
   const handleSignOut = () => {
@@ -478,6 +493,13 @@ export const App: React.FC = () => {
   const handleUpdateNetworkathon = (next: NetworkathonState) => {
     setNetworkathon(next);
     saveStored(STORAGE_KEYS.networkathon, next);
+    if (API_BASE && isSignedIn) {
+      fetch(`${API_BASE}/api/profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...userProfile, points: next.points }),
+      }).catch(() => {});
+    }
   };
 
   const handleSaveBackend = (next: BackendConfig) => {
