@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BadgeCheck,
@@ -168,6 +168,7 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
         body: JSON.stringify({
           targetCode: cleaned,
           supporterEmail: userProfile.email,
+          supporterPoints: networkathon.points + awarded,
           isRegistered: isSignedIn,
         }),
       }).catch(() => {});
@@ -180,6 +181,29 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
   };
 
   const [referralFeedback, setReferralFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!apiBase || !isSignedIn || !userProfile.email) return;
+    const qs = new URLSearchParams({
+      email: userProfile.email,
+      id: userProfile.identityKey,
+    });
+    fetch(`${apiBase}/api/referral-status?${qs.toString()}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (
+          data &&
+          typeof data.pendingReferralPoints === 'number' &&
+          data.pendingReferralPoints !== (networkathon.pendingReferralPoints || 0)
+        ) {
+          onUpdateNetworkathon({
+            ...networkathon,
+            pendingReferralPoints: data.pendingReferralPoints,
+          });
+        }
+      })
+      .catch(() => {});
+  }, [apiBase, isSignedIn, userProfile.email, userProfile.identityKey]);
 
   const handleClaimReferralPoints = async () => {
     let claimable = networkathon.pendingReferralPoints || 0;

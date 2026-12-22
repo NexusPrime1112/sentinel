@@ -254,10 +254,13 @@ export const App: React.FC = () => {
             const data = await res.json();
             if (data?.user) {
               const u = data.user;
+              const slug = (u.name || 'user').trim().toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || 'user';
+              const uniqueHandle = u.handle || `@${slug}-${(u.id || '0000').slice(4, 8).toLowerCase()}.snt`;
               const remoteProfile: UserProfile = {
                 ...DEFAULT_USER_PROFILE,
                 displayName: u.name || 'Member',
                 email: u.email,
+                handle: uniqueHandle,
                 identityKey: u.id,
                 phone: u.phone || '',
                 graduationYear: u.gradYear || '',
@@ -269,6 +272,7 @@ export const App: React.FC = () => {
               const tag = (u.name || 'USER').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'USER';
               completeSignIn(remoteProfile, {
                 points: typeof u.points === 'number' ? u.points : 0,
+                pendingReferralPoints: typeof u.pendingReferralPoints === 'number' ? u.pendingReferralPoints : 0,
                 myShareCode: `NET-${tag}-${(u.id || '0000').slice(4, 8)}`,
                 redeemedCodes: [],
               });
@@ -290,15 +294,16 @@ export const App: React.FC = () => {
       return;
     }
 
-    const cleanHandle = `@${authName
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '.')
-      .replace(/^\.|\.$/g, '')}.snt`;
     const newId = `SNT-${Math.random().toString(16).slice(2, 6).toUpperCase()}-${Math.random()
       .toString(16)
       .slice(2, 6)
       .toUpperCase()}`;
+    const slug = authName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '.')
+      .replace(/^\.|\.$/g, '') || 'user';
+    const cleanHandle = `@${slug}-${newId.slice(4, 8).toLowerCase()}.snt`;
     const nextProfile: UserProfile = {
       ...DEFAULT_USER_PROFILE,
       displayName: authName.trim(),
@@ -325,6 +330,7 @@ export const App: React.FC = () => {
             id: nextProfile.identityKey,
             name: nextProfile.displayName,
             email: nextProfile.email,
+            handle: cleanHandle,
             password: pass,
           }),
         });

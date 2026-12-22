@@ -47,6 +47,13 @@ function writeLocalDb(db) {
   fs.writeFileSync(LOCAL_DB, JSON.stringify(db, null, 2) + '\n', 'utf8');
 }
 
+let writeQueue = Promise.resolve();
+function withWriteLock(fn) {
+  const next = writeQueue.then(fn, fn);
+  writeQueue = next.catch(() => {});
+  return next;
+}
+
 async function loadDbWithGitHub() {
   const db = readLocalDb();
   if (TOKEN) {
@@ -173,81 +180,114 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === '/api/register' && req.method === 'POST') {
-      const { id, name, email, password } = await readBody(req);
+      const { id, name, email, handle, password } = await readBody(req);
       if (!name || !email || !password) return sendJson(res, 400, { error: 'Name, email & password required' });
-      const db = await loadDbWithGitHub();
-      if (db.users.some((u) => u.email?.toLowerCase() === email.trim().toLowerCase())) {
-        return sendJson(res, 409, { error: 'Email already registered' });
-      }
-      const newUser = {
-        id: id || `SNT-${Math.random().toString(16).slice(2, 6).toUpperCase()}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
-        name: name.trim(),
-        email: email.trim(),
-        password,
-        role: 'Member',
-        points: 0,
-        phone: '',
-        gradYear: '',
-        location: '',
-        joinedAt: new Date().toISOString().slice(0, 10),
-        status: 'active',
-      };
-      db.users.unshift(newUser);
-      writeLocalDb(db);
-      if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(auth): register ${newUser.email}`);
-      return sendJson(res, 200, { user: newUser });
+      const result = await withWriteLock(async () => {
+        const db = await loadDbWithGitHub();
+        if (db.users.some((u) => u.email?.toLowerCase() === email.trim().toLowerCase())) {
+          return { status: 409, body: { error: 'Email already registered' } };
+        }
+        const finalId = id || `SNT-${Math.random().toString(16).slice(2, 6).toUpperCase()}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`;
+        const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || 'user';
+        const finalHandle = handle || `@${slug}-${finalId.slice(4, 8).toLowerCase()}.snt`;
+        const newUser = {
+          id: finalId,
+          name: name.trim(),
+          email: email.trim(),
+          handle: finalHandle,
+          password,
+          role: 'Member',
+          points: 0,
+          pendingReferralPoints: 0,
+          phone: '',
+          gradYear: '',
+          location: '',
+          joinedAt: new Date().toISOString().slice(0, 10),
+          status: 'active',
+        };
+        db.users.unshift(newUser);
+        writeLocalDb(db);
+        if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(auth): register ${newUser.email}`);
+        return { status: 200, body: { user: newUser } };
+      });
+      return sendJson(res, result.status, result.body);
     }
 
     if (url.pathname === '/api/profile' && req.method === 'POST') {
       const body = await readBody(req);
-      const db = await loadDbWithGitHub();
-      const idx = db.users.findIndex((u) => u.id === body.identityKey || u.email?.toLowerCase() === body.email?.toLowerCase());
-      if (idx !== -1) {
-        db.users[idx] = {
-          ...db.users[idx],
-          name: body.displayName || db.users[idx].name,
-          phone: body.phone ?? db.users[idx].phone ?? '',
-          gradYear: body.graduationYear ?? db.users[idx].gradYear ?? '',
-          ...(typeof body.points === 'number' ? { points: body.points } : {}),
-          location: [body.city, body.state, body.country].filter(Boolean).join(', ') || db.users[idx].location || '',
-        };
-        writeLocalDb(db);
-        if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `chore(profile): update ${db.users[idx].email}`);
-      }
+      await withWriteLock(async () => {
+        const db = await loadDbWithGitHub();
+        const idx = db.users.findIndex((u) => u.id === body.identityKey || u.email?.toLowerCase() === body.email?.toLowerCase());
+        if (idx !== -1) {
+          db.users[idx] = {
+            ...db.users[idx],
+            name: body.displayName || db.users[idx].name,
+            phone: body.phone ?? db.users[idx].phone ?? '',
+            gradYear: body.graduationYear ?? db.users[idx].gradYear ?? '',
+            ...(typeof body.points === 'number' ? { points: body.points } : {}),
+            location: [body.city, body.state, body.country].filter(Boolean).join(', ') || db.users[idx].location || '',
+          };
+          writeLocalDb(db);
+          if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `chore(profile): update ${db.users[idx].email}`);
+        }
+      });
       return sendJson(res, 200, { ok: true });
     }
 
+    if (url.pathname === '/api/referral-status' && req.method === 'GET') {
+      const email = (url.searchParams.get('email') || '').toLowerCase();
+      const id = (url.searchParams.get('id') || '').toLowerCase();
+      const db = await loadDbWithGitHub();
+      const found = db.users.find((u) => (u.email || '').toLowerCase() === email || (u.id || '').toLowerCase() === id);
+      return sendJson(res, 200, {
+        pendingReferralPoints: found?.pendingReferralPoints || 0,
+        points: found?.points || 0,
+      });
+    }
+
     if (url.pathname === '/api/redeem' && req.method === 'POST') {
-      const { targetCode, isRegistered } = await readBody(req);
+      const { targetCode, supporterEmail, supporterPoints, isRegistered } = await readBody(req);
       const code = (targetCode || '').trim().toUpperCase();
       if (!code) return sendJson(res, 400, { error: 'Missing targetCode' });
-      const db = await loadDbWithGitHub();
-      const ownerIdx = db.users.findIndex((u) => {
-        const tag = (u.name || 'USER').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'USER';
-        const expected = `NET-${tag}-${(u.id || '').slice(4, 8)}`;
-        return expected === code || (u.shareCode || '').toUpperCase() === code;
-      });
-      const reward = isRegistered ? 100 : 5;
-      if (ownerIdx !== -1) {
-        db.users[ownerIdx].pendingReferralPoints = (db.users[ownerIdx].pendingReferralPoints || 0) + reward;
+      const reward = await withWriteLock(async () => {
+        const db = await loadDbWithGitHub();
+        const ownerIdx = db.users.findIndex((u) => {
+          const tag = (u.name || 'USER').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'USER';
+          const expected = `NET-${tag}-${(u.id || '').slice(4, 8)}`;
+          return expected === code || (u.shareCode || '').toUpperCase() === code;
+        });
+        const refReward = isRegistered ? 100 : 5;
+        if (ownerIdx !== -1) {
+          db.users[ownerIdx].pendingReferralPoints = (db.users[ownerIdx].pendingReferralPoints || 0) + refReward;
+        }
+        if (supporterEmail) {
+          const supIdx = db.users.findIndex((u) => u.email?.toLowerCase() === supporterEmail.toLowerCase());
+          if (supIdx !== -1 && typeof supporterPoints === 'number') {
+            db.users[supIdx].points = supporterPoints;
+          }
+        }
         writeLocalDb(db);
-        if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(referral): +${reward} pending for ${db.users[ownerIdx].email}`);
-      }
+        if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(referral): code ${code} (+${refReward} pending)`);
+        return refReward;
+      });
       return sendJson(res, 200, { ok: true, reward });
     }
 
     if (url.pathname === '/api/claim-referral' && req.method === 'POST') {
       const { email, identityKey } = await readBody(req);
-      const db = await loadDbWithGitHub();
-      const idx = db.users.findIndex((u) => u.id === identityKey || u.email?.toLowerCase() === (email || '').toLowerCase());
-      if (idx === -1) return sendJson(res, 200, { claimed: 0 });
-      const claimed = db.users[idx].pendingReferralPoints || 0;
-      if (claimed > 0) {
-        db.users[idx].points = (db.users[idx].points || 0) + claimed;
-        db.users[idx].pendingReferralPoints = 0;
-        writeLocalDb(db);
-        if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(referral): claimed +${claimed} for ${db.users[idx].email}`);
-      }
+      const claimed = await withWriteLock(async () => {
+        const db = await loadDbWithGitHub();
+        const idx = db.users.findIndex((u) => u.id === identityKey || u.email?.toLowerCase() === (email || '').toLowerCase());
+        if (idx === -1) return 0;
+        const amt = db.users[idx].pendingReferralPoints || 0;
+        if (amt > 0) {
+          db.users[idx].points = (db.users[idx].points || 0) + amt;
+          db.users[idx].pendingReferralPoints = 0;
+          writeLocalDb(db);
+          if (TOKEN) await githubPutFile('data/users.json', { users: db.users, updatedAt: new Date().toISOString() }, `feat(referral): claimed +${amt} for ${db.users[idx].email}`);
+        }
+        return amt;
+      });
       return sendJson(res, 200, { claimed });
     }
 
