@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Gamepad2, Maximize2, Play, X } from 'lucide-react';
+import { Film, Gamepad2, Maximize2, Play, X } from 'lucide-react';
 import { StreamTarget } from '../../types/sentinel';
 
 interface StreamingPortalViewProps {
@@ -159,24 +159,39 @@ export const StreamingPortalView: React.FC<StreamingPortalViewProps> = ({
 
   if (category === 'movie') {
     return (
-      <div ref={containerRef} className="max-w-2xl mx-auto py-8">
-        <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center space-y-5 shadow-sm">
-          <img
-            src="./images/hero-movies.svg"
-            alt="Movie Stream Coming Soon"
-            className="w-full max-w-sm mx-auto rounded-xl border border-slate-200 animate-float-slow"
-          />
-          <div>
-            <span className="inline-flex px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-mono font-semibold text-amber-700">
-              COMING SOON
+      <div ref={containerRef} className="space-y-4">
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
+              <Film className="w-4 h-4" />
             </span>
-            <h2 className="text-xl font-bold text-slate-900 mt-3">
-              Movie Stream
-            </h2>
-            <p className="text-sm text-slate-600 max-w-md mx-auto mt-1 leading-relaxed">
-              Movie streaming is coming soon to Sentinel. Stay tuned!
-            </p>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Sentinel Movie Stream
+              </h2>
+              <p className="text-xs text-slate-600">
+                Free browser streaming — no separate login needed.
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={handleToggleFullscreen}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+            <span>Fullscreen</span>
+          </button>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm">
+          <iframe
+            src="https://streamvault.dprjfacts.workers.dev/"
+            title="Sentinel Movie Stream"
+            className="w-full h-[76vh] min-h-[540px] border-0 bg-slate-900"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
         </div>
       </div>
     );

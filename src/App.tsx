@@ -262,6 +262,11 @@ export const App: React.FC = () => {
       saveStored(STORAGE_KEYS.applications, next);
       return next;
     });
+    fetch(`${API_BASE}/api/apply`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(app),
+    }).catch(() => {});
   };
   const [backendConfig, setBackendConfig] = useState<BackendConfig>(() =>
     loadStored(STORAGE_KEYS.backend, DEFAULT_BACKEND_CONFIG),
