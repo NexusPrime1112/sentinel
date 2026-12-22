@@ -60,8 +60,6 @@ const IS_LOCAL_HOST =
   (window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1');
 
-const API_BASE = ENV_API_URL || (IS_LOCAL_HOST ? 'http://127.0.0.1:4455' : '');
-
 const STORAGE_KEYS = {
   backend: 'sentinel_backend_config_v1',
   streams: 'sentinel_stream_targets_v1',
@@ -160,7 +158,22 @@ export const App: React.FC = () => {
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
+  const [remoteApiUrl, setRemoteApiUrl] = useState<string>('');
   const [joinTrack, setJoinTrack] = useState<HackathonTrackId>('crypto-build');
+
+  const API_BASE =
+    ENV_API_URL || remoteApiUrl || (IS_LOCAL_HOST ? 'http://127.0.0.1:4455' : '');
+
+  useEffect(() => {
+    fetch(`./api-endpoint.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.apiUrl && typeof data.apiUrl === 'string') {
+          setRemoteApiUrl(data.apiUrl.trim());
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const completeSignIn = (profileToUse: UserProfile) => {
     setUserProfile(profileToUse);
