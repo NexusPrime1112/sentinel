@@ -537,7 +537,7 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
             <div className="p-5 -mt-6 relative flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="flex items-end gap-3.5">
                 <div
-                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${activeCommunity.accentColor} border-4 border-[#121E19] flex items-center justify-center text-base font-bold text-white shrink-0 shadow-md`}
+                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${activeCommunity.accentColor} border-4 border-white flex items-center justify-center text-base font-bold text-white shrink-0 shadow-md`}
                 >
                   {activeCommunity.name.slice(0, 2).toUpperCase()}
                 </div>
@@ -1009,21 +1009,31 @@ export const CommunityHubView: React.FC<CommunityHubViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center space-y-3">
-          <div className="text-sm font-semibold text-slate-900">
-            You are not in a community yet
+        <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center space-y-3 shadow-sm">
+          <div className="text-base font-bold text-slate-900">
+            Join a Community to Discover Community Events &amp; Hackathons
           </div>
-          <p className="text-xs text-slate-600">
-            Enter a community invite code in Discover &amp; Join, or create
-            your own.
+          <p className="text-xs text-slate-600 max-w-md mx-auto">
+            You are not in any community yet. Enter a community invite code
+            (e.g. <span className="font-mono text-emerald-700">SNT-COMMONS-2026</span> or{' '}
+            <span className="font-mono text-emerald-700">SNT-CINEMA-88</span>) to join, or create your own community.
           </p>
-          <button
-            type="button"
-            onClick={() => setHubMode('discover')}
-            className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
-          >
-            Enter Invite Code
-          </button>
+          <div className="flex items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setHubMode('discover')}
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+            >
+              Enter Invite Code
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+            >
+              Create Community
+            </button>
+          </div>
         </div>
       )}
 

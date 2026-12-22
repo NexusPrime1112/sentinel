@@ -171,7 +171,7 @@ export const App: React.FC = () => {
     setShowAuthModal(false);
   };
 
-  const handleAuthSubmit = (e: React.FormEvent) => {
+  const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const idOrEmail = authEmail.trim().toLowerCase();
     const pass = authPassword;
@@ -187,15 +187,47 @@ export const App: React.FC = () => {
     );
 
     if (authMode === 'login') {
-      if (!existing) {
-        setAuthError('No account found for this Email or Sentinel ID. Switch to Register to create one.');
+      if (existing) {
+        if (existing.password && existing.password !== pass) {
+          setAuthError('Incorrect password. Please try again.');
+          return;
+        }
+        completeSignIn(existing);
         return;
       }
-      if (existing.password && existing.password !== pass) {
-        setAuthError('Incorrect password. Please try again.');
-        return;
+
+      // Fallback to remote API if configured (for cross-device logins)
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idOrEmail, password: pass }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.user) {
+            const u = data.user;
+            const remoteProfile: UserProfile = {
+              ...DEFAULT_USER_PROFILE,
+              displayName: u.name || 'Member',
+              email: u.email,
+              identityKey: u.id,
+              phone: u.phone || '',
+              graduationYear: u.gradYear || '',
+              password: pass,
+            };
+            const nextUsers = [remoteProfile, ...registeredUsers];
+            setRegisteredUsers(nextUsers);
+            saveStored(STORAGE_KEYS.users, nextUsers);
+            completeSignIn(remoteProfile);
+            return;
+          }
+        }
+      } catch {
+        // Offline or static GitHub Pages without API proxy
       }
-      completeSignIn(existing);
+
+      setAuthError('No account found for this Email or Sentinel ID on this browser. Switch to Register to create one.');
       return;
     }
 
@@ -225,6 +257,12 @@ export const App: React.FC = () => {
     const nextUsers = [nextProfile, ...registeredUsers];
     setRegisteredUsers(nextUsers);
     saveStored(STORAGE_KEYS.users, nextUsers);
+
+    // New members start with 0 communities joined until they enter an invite code
+    const resetCommunities = communities.map((c) => ({ ...c, joined: false }));
+    setCommunities(resetCommunities);
+    saveStored(STORAGE_KEYS.communities, resetCommunities);
+
     fetch(`${API_BASE}/api/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

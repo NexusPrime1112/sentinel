@@ -589,6 +589,11 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
 
       {/* Community Wars (Owner-Initiated by Rank + Progress Bars) */}
       <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+        {!myCommunity && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+            <strong>Not in a community yet:</strong> Join a community by invite code in the <strong>Community</strong> tab to discover community events, participate in Community Wars, and boost your community&apos;s rank!
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Swords className="w-4 h-4 text-rose-600" />
