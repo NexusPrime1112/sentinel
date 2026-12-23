@@ -108,12 +108,13 @@ function detectCollabDomain(): boolean {
 
 function detectPartnerSlot(): string | null {
   if (typeof window === 'undefined') return null;
+  const slotRe = /^[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*$/;
   const q = new URLSearchParams(window.location.search);
-  const qp = q.get('partner');
-  if (qp && /^[a-zA-Z0-9_-]+$/.test(qp.trim())) return qp.trim();
+  const qp = q.get('partner')?.replace(/^\/+|\/+$/g, '').trim();
+  if (qp && slotRe.test(qp)) return qp;
 
-  const hash = window.location.hash.replace(/^#\/?/, '').trim();
-  if (hash && hash.toLowerCase() !== 'collab' && /^[a-zA-Z0-9_-]+$/.test(hash)) {
+  const hash = window.location.hash.replace(/^#\/?|\/+$/g, '').trim();
+  if (hash && hash.toLowerCase() !== 'collab' && slotRe.test(hash)) {
     return hash;
   }
 
@@ -125,7 +126,7 @@ function detectPartnerSlot(): string | null {
     p &&
     p.toLowerCase() !== 'index.html' &&
     p.toLowerCase() !== 'collab' &&
-    /^[a-zA-Z0-9_-]+$/.test(p)
+    slotRe.test(p)
   ) {
     return p;
   }

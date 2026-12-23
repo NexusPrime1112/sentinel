@@ -26,6 +26,10 @@ export const CollabPageView: React.FC<CollabPageViewProps> = ({
   const [email, setEmail] = useState('');
   const [socialUrl, setSocialUrl] = useState('');
   const [phone, setPhone] = useState('');
+  const [partnerCode, setPartnerCode] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('ref')?.trim() || '';
+  });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
@@ -53,6 +57,7 @@ export const CollabPageView: React.FC<CollabPageViewProps> = ({
           email: email.trim(),
           socialUrl: socialUrl.trim(),
           phone: phone.trim(),
+          partnerCode: partnerCode.trim().toUpperCase(),
         }),
       });
       const data = await res.json();
@@ -66,6 +71,7 @@ export const CollabPageView: React.FC<CollabPageViewProps> = ({
       setEmail('');
       setSocialUrl('');
       setPhone('');
+      setPartnerCode('');
     } catch {
       setError('Network error submitting request. Please try again.');
     } finally {
@@ -284,6 +290,20 @@ export const CollabPageView: React.FC<CollabPageViewProps> = ({
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-emerald-500"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Partner Code (Optional)</span>
+                  </span>
+                  <input
+                    type="text"
+                    value={partnerCode}
+                    onChange={(e) => setPartnerCode(e.target.value.toUpperCase())}
+                    placeholder="e.g. PRT-1 (if referred by a partner)"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-900 focus:outline-none focus:border-emerald-500"
                   />
                 </label>
 

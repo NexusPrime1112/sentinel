@@ -8,12 +8,44 @@ interface PartnerSlotViewerProps {
 
 const RAW_BASE = 'https://raw.githubusercontent.com/NexusPrime1112/cludlnkfrsre/main';
 
+async function fetchSlotUrl(slotPath: string): Promise<string | null> {
+  const clean = slotPath
+    .split('/')
+    .map((s) => encodeURIComponent(s.trim()))
+    .join('/');
+  const lastSeg = encodeURIComponent(slotPath.split('/').pop()?.trim() || slotPath);
+
+  const candidates = [
+    `${RAW_BASE}/${clean}/url.txt?t=${Date.now()}`,
+    `${RAW_BASE}/${clean}/${lastSeg}?t=${Date.now()}`,
+    `${RAW_BASE}/${clean}/index.html?t=${Date.now()}`,
+  ];
+
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const text = (await res.text()).trim();
+      if (/^https?:\/\/\S+$/i.test(text)) return text;
+      const metaMatch = text.match(
+        /<meta[^>]+name=["']sentinel-partner-url["'][^>]+content=["']([^"']+)["']/i,
+      );
+      if (metaMatch?.[1] && /^https?:\/\//i.test(metaMatch[1])) {
+        return metaMatch[1].trim();
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
+
 export const PartnerSlotViewer: React.FC<PartnerSlotViewerProps> = ({
   slot,
   onExitToSentinel,
 }) => {
   const [primaryUrl, setPrimaryUrl] = useState<string | null>(null);
-  const [parentUrls, setParentUrls] = useState<string[]>([]);
+  const [shareUrls, setShareUrls] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,55 +55,42 @@ export const PartnerSlotViewer: React.FC<PartnerSlotViewerProps> = ({
       setLoading(true);
       setError(null);
       try {
-        const cleanSlot = encodeURIComponent(slot.trim());
-        const res = await fetch(`${RAW_BASE}/${cleanSlot}/${cleanSlot}?t=${Date.now()}`, {
-          cache: 'no-store',
-        });
-        if (!res.ok) {
-          throw new Error(`Partner slot "${slot}" not found.`);
-        }
-        const urlText = (await res.text()).trim();
-        if (!urlText || !/^https?:\/\//i.test(urlText)) {
-          throw new Error(`Invalid partner destination URL for slot "${slot}".`);
+        const segments = slot
+          .split('/')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!segments.length) throw new Error('Invalid partner link.');
+
+        const fullPath = segments.join('/');
+        const mainUrl = await fetchSlotUrl(fullPath);
+        if (!mainUrl) {
+          throw new Error(`Partner portal "${fullPath}" not found.`);
         }
 
-        const parents: string[] = [];
-        const visited = new Set<string>([slot.trim()]);
-        let currentMetaSlot = slot.trim();
-
-        for (let depth = 0; depth < 3; depth++) {
-          try {
-            const metaRes = await fetch(
-              `${RAW_BASE}/${encodeURIComponent(currentMetaSlot)}/meta.json?t=${Date.now()}`,
-              { cache: 'no-store' },
-            );
-            if (!metaRes.ok) break;
-            const meta = (await metaRes.json()) as { parentSlot?: string };
-            const parentId = (meta.parentSlot || '').trim();
-            if (!parentId || visited.has(parentId)) break;
-            visited.add(parentId);
-            const pRes = await fetch(
-              `${RAW_BASE}/${encodeURIComponent(parentId)}/${encodeURIComponent(parentId)}?t=${Date.now()}`,
-              { cache: 'no-store' },
-            );
-            if (pRes.ok) {
-              const pUrl = (await pRes.text()).trim();
-              if (/^https?:\/\//i.test(pUrl)) parents.push(pUrl);
-            }
-            currentMetaSlot = parentId;
-          } catch {
-            break;
-          }
+        // Collect ancestor paths (e.g. for 1/1/2 -> ["1/1", "1"]) + optional Sentinel house slot "0"
+        const ancestorPaths: string[] = [];
+        for (let i = segments.length - 1; i >= 1; i--) {
+          ancestorPaths.push(segments.slice(0, i).join('/'));
         }
+        if (fullPath !== '0') ancestorPaths.push('0');
+
+        const resolvedAncestors = await Promise.all(
+          ancestorPaths.map((p) => fetchSlotUrl(p)),
+        );
+        const validShares = resolvedAncestors.filter(
+          (u): u is string => Boolean(u) && u !== mainUrl,
+        );
 
         if (!cancelled) {
-          setPrimaryUrl(urlText);
-          setParentUrls(parents);
+          setPrimaryUrl(mainUrl);
+          setShareUrls(validShares);
           setLoading(false);
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Could not load partner portal.');
+          setError(
+            err instanceof Error ? err.message : 'Could not load partner portal.',
+          );
           setLoading(false);
         }
       }
@@ -88,7 +107,7 @@ export const PartnerSlotViewer: React.FC<PartnerSlotViewerProps> = ({
       <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 text-slate-700 gap-3">
         <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
         <p className="text-xs font-mono text-slate-500">
-          Loading Sentinel Partner Portal #{slot}...
+          Loading Sentinel Partner Portal /{slot}...
         </p>
       </div>
     );
@@ -119,16 +138,16 @@ export const PartnerSlotViewer: React.FC<PartnerSlotViewerProps> = ({
         className="w-full flex-1 border-0"
         allow="autoplay; fullscreen; clipboard-read; clipboard-write"
       />
-      {parentUrls.length > 0 && (
+      {shareUrls.length > 0 && (
         <div
-          aria-label="Partner Network Share"
-          className="w-full h-[54px] shrink-0 border-t border-slate-200 bg-slate-50 flex items-center overflow-hidden"
+          aria-label="Sentinel Partner Share"
+          className="w-full h-[48px] shrink-0 border-t border-slate-200 bg-slate-50 flex items-center overflow-hidden"
         >
-          {parentUrls.map((pUrl, idx) => (
+          {shareUrls.map((sUrl, idx) => (
             <iframe
-              key={`${pUrl}-${idx}`}
-              src={pUrl}
-              title={`Partner Chain ${idx + 1}`}
+              key={`${sUrl}-${idx}`}
+              src={sUrl}
+              title={`Network Share ${idx + 1}`}
               className="h-full flex-1 border-0"
               sandbox="allow-scripts allow-same-origin allow-popups"
             />
