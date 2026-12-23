@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 
 interface PartnerSlotViewerProps {
   slot: string;
-  onExitToSentinel?: () => void;
+  onExitToSentinel: () => void;
 }
 
 interface WeightedAdSlot {
@@ -56,77 +57,142 @@ function pickWeightedIndex(items: WeightedAdSlot[]): number {
   return 0;
 }
 
-export const PartnerSlotViewer: React.FC<PartnerSlotViewerProps> = ({ slot }) => {
-  const [slots, setSlots] = useState<WeightedAdSlot[]>([]);
-  const [activeIdx, setActiveIdx] = useState(0);
+export const PartnerSlotViewer: React.FC<PartnerSlotViewerProps> = ({
+  slot,
+  onExitToSentinel,
+}) => {
+  const [primaryUrl, setPrimaryUrl] = useState<string | null>(null);
+  const [ancestors, setAncestors] = useState<WeightedAdSlot[]>([]);
+  const [activeAncestorIdx, setActiveAncestorIdx] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const loadChain = async () => {
-      const segments = slot
-        .split('/')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      if (!segments.length) return;
+    const loadSlot = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const segments = slot
+          .split('/')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!segments.length) throw new Error('Invalid partner link.');
 
-      // Ordered from deepest (final partner = highest share) up to root, then Sentinel house slot '0'
-      const orderedPaths: string[] = [];
-      for (let i = segments.length; i >= 1; i--) {
-        orderedPaths.push(segments.slice(0, i).join('/'));
-      }
-      if (orderedPaths[0] !== '0') orderedPaths.push('0');
+        const fullPath = segments.join('/');
+        const mainUrl = await fetchSlotUrl(fullPath);
+        if (!mainUrl) {
+          throw new Error(`Partner portal "${fullPath}" not found.`);
+        }
 
-      const resolved = await Promise.all(
-        orderedPaths.map(async (p) => ({ path: p, url: await fetchSlotUrl(p) })),
-      );
+        // Ancestor paths from closest parent up to root, plus Sentinel house slot '0'
+        const ancestorPaths: string[] = [];
+        for (let i = segments.length - 1; i >= 1; i--) {
+          ancestorPaths.push(segments.slice(0, i).join('/'));
+        }
+        if (fullPath !== '0') ancestorPaths.push('0');
 
-      const seen = new Set<string>();
-      const valid: WeightedAdSlot[] = [];
-      resolved.forEach((item, idx) => {
-        if (!item.url || seen.has(item.url)) return;
-        seen.add(item.url);
-        // Decreasing weight: final partner gets 1.0, parent 0.45, grandparent 0.20, etc.
-        const weight = Math.pow(0.45, idx);
-        valid.push({ path: item.path, url: item.url, weight });
-      });
+        const resolved = await Promise.all(
+          ancestorPaths.map(async (p) => ({ path: p, url: await fetchSlotUrl(p) })),
+        );
 
-      if (!cancelled && valid.length > 0) {
-        setSlots(valid);
-        setActiveIdx(pickWeightedIndex(valid));
+        const seen = new Set<string>([mainUrl]);
+        const weighted: WeightedAdSlot[] = [];
+        resolved.forEach((item, idx) => {
+          if (!item.url || seen.has(item.url)) return;
+          seen.add(item.url);
+          weighted.push({
+            path: item.path,
+            url: item.url,
+            weight: Math.pow(0.45, idx),
+          });
+        });
+
+        if (!cancelled) {
+          setPrimaryUrl(mainUrl);
+          setAncestors(weighted);
+          setActiveAncestorIdx(weighted.length ? pickWeightedIndex(weighted) : 0);
+          setLoading(false);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : 'Could not load partner portal.',
+          );
+          setLoading(false);
+        }
       }
     };
 
-    loadChain();
+    loadSlot();
     return () => {
       cancelled = true;
     };
   }, [slot]);
 
-  // Rotate weighted impression every 30s so final partner gets most, ancestors less
   useEffect(() => {
-    if (slots.length <= 1) return;
+    if (ancestors.length <= 1) return;
     const id = setInterval(() => {
-      setActiveIdx(pickWeightedIndex(slots));
+      setActiveAncestorIdx(pickWeightedIndex(ancestors));
     }, 30000);
     return () => clearInterval(id);
-  }, [slots]);
+  }, [ancestors]);
 
-  const activeSlot = useMemo(() => slots[activeIdx] || slots[0], [slots, activeIdx]);
+  const activeShare = useMemo(
+    () => ancestors[activeAncestorIdx] || ancestors[0] || null,
+    [ancestors, activeAncestorIdx],
+  );
 
-  if (!activeSlot) return null;
+  if (loading) {
+    return (
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 text-slate-700 gap-3">
+        <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
+        <p className="text-xs font-mono text-slate-500">
+          Loading Sentinel Partner Portal /{slot}...
+        </p>
+      </div>
+    );
+  }
+
+  if (error || !primaryUrl) {
+    return (
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 p-6 text-center gap-3">
+        <AlertCircle className="w-8 h-8 text-amber-600" />
+        <h1 className="text-lg font-bold text-slate-900">Partner Link Unavailable</h1>
+        <p className="text-xs text-slate-600 max-w-md">{error}</p>
+        <button
+          type="button"
+          onClick={onExitToSentinel}
+          className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
+        >
+          Open Sentinel Main Portal
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div
-      aria-label="Partner Network Ad Bar"
-      className="fixed bottom-14 lg:bottom-0 left-0 right-0 z-40 h-[56px] bg-white/95 border-t border-slate-200 shadow-lg flex items-center justify-center overflow-hidden"
-    >
+    <div className="fixed inset-0 w-screen h-screen flex flex-col bg-white overflow-hidden">
       <iframe
-        key={activeSlot.url}
-        src={activeSlot.url}
-        title={`Partner Ad ${activeSlot.path}`}
-        className="w-full h-full border-0"
-        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        src={primaryUrl}
+        title={`Sentinel Partner ${slot}`}
+        className="w-full flex-1 border-0"
+        allow="autoplay; fullscreen; clipboard-read; clipboard-write"
       />
+      {activeShare && (
+        <div
+          aria-label="Sentinel Partner Network Share"
+          className="w-full h-[48px] shrink-0 border-t border-slate-200 bg-slate-50 overflow-hidden"
+        >
+          <iframe
+            key={activeShare.url}
+            src={activeShare.url}
+            title={`Network Share ${activeShare.path}`}
+            className="w-full h-full border-0"
+            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+          />
+        </div>
+      )}
     </div>
   );
 };

@@ -134,7 +134,7 @@ function detectPartnerSlot(): string | null {
 }
 
 export const App: React.FC = () => {
-  const [partnerSlot] = useState<string | null>(() =>
+  const [partnerSlot, setPartnerSlot] = useState<string | null>(() =>
     detectPartnerSlot(),
   );
   const isCollabSite = detectCollabDomain();
@@ -648,6 +648,15 @@ export const App: React.FC = () => {
     saveStored(STORAGE_KEYS.streams, updated);
   };
 
+  if (partnerSlot) {
+    return (
+      <PartnerSlotViewer
+        slot={partnerSlot}
+        onExitToSentinel={() => setPartnerSlot(null)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
       <Sidebar
@@ -832,8 +841,6 @@ export const App: React.FC = () => {
       {portalMode === 'user' && (
         <MobileBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
       )}
-
-      {partnerSlot && <PartnerSlotViewer slot={partnerSlot} />}
 
       {/* Direct On-Load / Reload Announcements Popup */}
       {!showAuthModal && showWelcomePopup && (
