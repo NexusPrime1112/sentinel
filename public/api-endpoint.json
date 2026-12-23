@@ -1,7 +1,7 @@
 {
-  "apiUrl": "https://modes-optimization-fits-loops.trycloudflare.com",
+  "apiUrl": "https://sea-activities-asus-gauge.trycloudflare.com",
   "runner": "spyder-byte-pixel/sentinel-runner-3",
-  "updatedAt": "2026-12-23T20:29:41.740Z",
+  "updatedAt": "2026-12-23T23:28:44.374Z",
   "endpoints": {
     "runner-2": {
       "apiUrl": "https://diamond-apt-affordable-omissions.trycloudflare.com",
@@ -9,9 +9,9 @@
       "updatedAt": "2026-12-23T16:34:03.162Z"
     },
     "runner-3": {
-      "apiUrl": "https://modes-optimization-fits-loops.trycloudflare.com",
+      "apiUrl": "https://sea-activities-asus-gauge.trycloudflare.com",
       "repo": "spyder-byte-pixel/sentinel-runner-3",
-      "updatedAt": "2026-12-23T20:29:41.740Z"
+      "updatedAt": "2026-12-23T23:28:44.373Z"
     }
   }
 }
