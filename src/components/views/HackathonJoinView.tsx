@@ -6,7 +6,6 @@ import {
   Coins,
   ExternalLink,
   Megaphone,
-  MessageCircle,
   Rocket,
   Sparkles,
   Trophy,
@@ -454,27 +453,6 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-semibold text-white transition-colors"
                 >
                   <span>View details &amp; RSVP</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-50 border border-emerald-500/30 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-900">
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Social Media Share &amp; Earn Channel</span>
-                </div>
-                <p className="text-[11px] text-slate-600">
-                  Official WhatsApp channel for Earn via Posts updates &amp;
-                  campaigns. Multiple channels are updated automatically
-                  whenever a channel gets full!
-                </p>
-                <a
-                  href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-semibold text-emerald-700 transition-colors"
-                >
-                  <span>Join WhatsApp Channel</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

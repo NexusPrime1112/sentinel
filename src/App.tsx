@@ -9,6 +9,8 @@ import { OpportunitiesView } from './components/views/OpportunitiesView';
 import { HackathonsView } from './components/views/HackathonsView';
 import { HackathonJoinView } from './components/views/HackathonJoinView';
 import { AboutView } from './components/views/AboutView';
+import { CollabPageView } from './components/views/CollabPageView';
+import { PartnerSlotViewer } from './components/views/PartnerSlotViewer';
 import { ProfileView } from './components/views/ProfileView';
 import { AdminHackathonPushView } from './components/views/AdminHackathonPushView';
 import { AdminGovernanceView } from './components/views/AdminGovernanceView';
@@ -92,10 +94,54 @@ function saveStored<T>(key: string, value: T) {
   }
 }
 
+function detectCollabDomain(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  const q = new URLSearchParams(window.location.search);
+  return (
+    host.includes('sentiniel.info') ||
+    hash === '#collab' ||
+    q.get('mode') === 'collab'
+  );
+}
+
+function detectPartnerSlot(): string | null {
+  if (typeof window === 'undefined') return null;
+  const q = new URLSearchParams(window.location.search);
+  const qp = q.get('partner');
+  if (qp && /^[a-zA-Z0-9_-]+$/.test(qp.trim())) return qp.trim();
+
+  const hash = window.location.hash.replace(/^#\/?/, '').trim();
+  if (hash && hash.toLowerCase() !== 'collab' && /^[a-zA-Z0-9_-]+$/.test(hash)) {
+    return hash;
+  }
+
+  let p = window.location.pathname;
+  if (p.startsWith('/sentinel/')) p = p.slice('/sentinel/'.length);
+  else if (p === '/sentinel') p = '';
+  p = p.replace(/^\/+|\/+$/g, '');
+  if (
+    p &&
+    p.toLowerCase() !== 'index.html' &&
+    p.toLowerCase() !== 'collab' &&
+    /^[a-zA-Z0-9_-]+$/.test(p)
+  ) {
+    return p;
+  }
+  return null;
+}
+
 export const App: React.FC = () => {
+  const [partnerSlot, setPartnerSlot] = useState<string | null>(() =>
+    detectPartnerSlot(),
+  );
+  const isCollabSite = detectCollabDomain();
   const [portalMode, setPortalMode] = useState<PortalMode>('user');
-  const [activeTab, setActiveTab] = useState<NavTab>('communities');
-  const [showWelcomePopup, setShowWelcomePopup] = useState(true);
+  const [activeTab, setActiveTab] = useState<NavTab>(() =>
+    isCollabSite ? 'collab' : 'communities',
+  );
+  const [showWelcomePopup, setShowWelcomePopup] = useState(() => !isCollabSite);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [nodeStatus, setNodeStatus] = useState<NodeStatus>('active');
   const [telemetry, setTelemetry] =
@@ -164,13 +210,66 @@ export const App: React.FC = () => {
   const API_BASE =
     ENV_API_URL || remoteApiUrl || (IS_LOCAL_HOST ? 'http://127.0.0.1:4455' : '');
 
+  const pickFastestEndpoint = async (data: unknown): Promise<string> => {
+    const candidates = new Set<string>();
+    if (data && typeof data === 'object') {
+      const obj = data as {
+        apiUrl?: unknown;
+        endpoints?: Record<string, unknown> | unknown[];
+      };
+      if (obj.endpoints && typeof obj.endpoints === 'object') {
+        const vals = Array.isArray(obj.endpoints)
+          ? obj.endpoints
+          : Object.values(obj.endpoints);
+        for (const v of vals) {
+          if (typeof v === 'string' && v.trim()) candidates.add(v.trim());
+          else if (
+            v &&
+            typeof v === 'object' &&
+            typeof (v as { apiUrl?: unknown }).apiUrl === 'string'
+          ) {
+            const u = ((v as { apiUrl: string }).apiUrl || '').trim();
+            if (u) candidates.add(u);
+          }
+        }
+      }
+      if (typeof obj.apiUrl === 'string' && obj.apiUrl.trim()) {
+        candidates.add(obj.apiUrl.trim());
+      }
+    }
+    const list = Array.from(candidates);
+    if (list.length === 0) return '';
+    if (list.length === 1) return list[0];
+
+    try {
+      const winner = await Promise.any(
+        list.map(async (base) => {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 4000);
+          try {
+            const res = await fetch(`${base.replace(/\/$/, '')}/api/health`, {
+              cache: 'no-store',
+              signal: ctrl.signal,
+            });
+            if (!res.ok) throw new Error('unhealthy');
+            return base;
+          } finally {
+            clearTimeout(tid);
+          }
+        }),
+      );
+      return winner;
+    } catch {
+      return list[0];
+    }
+  };
+
   useEffect(() => {
     fetch(`./api-endpoint.json?t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.apiUrl && typeof data.apiUrl === 'string') {
-          setRemoteApiUrl(data.apiUrl.trim());
-        }
+      .then(async (data) => {
+        const fastest = await pickFastestEndpoint(data);
+        if (fastest) setRemoteApiUrl(fastest);
       })
       .catch(() => {});
   }, []);
@@ -203,10 +302,10 @@ export const App: React.FC = () => {
       });
       if (r.ok) {
         const d = await r.json();
-        if (d?.apiUrl && typeof d.apiUrl === 'string' && d.apiUrl.trim()) {
-          const clean = d.apiUrl.trim();
-          setRemoteApiUrl(clean);
-          return clean;
+        const fastest = await pickFastestEndpoint(d);
+        if (fastest) {
+          setRemoteApiUrl(fastest);
+          return fastest;
         }
       }
     } catch {
@@ -548,6 +647,15 @@ export const App: React.FC = () => {
     saveStored(STORAGE_KEYS.streams, updated);
   };
 
+  if (partnerSlot) {
+    return (
+      <PartnerSlotViewer
+        slot={partnerSlot}
+        onExitToSentinel={() => setPartnerSlot(null)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
       <Sidebar
@@ -663,6 +771,10 @@ export const App: React.FC = () => {
                 targets={streamTargets}
                 onUpdateTargetUrl={handleUpdateStreamUrl}
               />
+            )}
+
+            {activeTab === 'collab' && (
+              <CollabPageView resolveApiBase={resolveApiBase} />
             )}
 
             {activeTab === 'overview' && (
@@ -789,14 +901,6 @@ export const App: React.FC = () => {
                     >
                       Join &amp; Register
                     </button>
-                    <a
-                      href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-900 hover:border-emerald-600/40 font-semibold"
-                    >
-                      WhatsApp Channel
-                    </a>
                   </div>
                 </div>
 

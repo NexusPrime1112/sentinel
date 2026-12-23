@@ -681,14 +681,6 @@ export const HackathonsView: React.FC<HackathonsViewProps> = ({
                     >
                       <span>Join &amp; Register</span>
                     </button>
-                    <a
-                      href="https://whatsapp.com/channel/0029Vb9jbRQElagmpJuS9M3D"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-900"
-                    >
-                      <span>WhatsApp Channel</span>
-                    </a>
                   </div>
                 )}
               </div>
