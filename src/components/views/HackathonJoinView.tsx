@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -35,19 +35,6 @@ const TRACKS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   {
-    id: 'crypto-build',
-    title: 'Crypto Build in Public Hackathon',
-    badge: '0 Funds Needed',
-    summary:
-      'Ever thought of launching your own crypto? Join & register now! You just need an idea — we will support and promote you in every way. Best earning opportunity: apply even with 0 funds — we will provide you funds! You find the team.',
-    highlights: [
-      '0 funds needed — Sentinel provides project funds',
-      'Full promotion, launch support & technical mentorship',
-      'You bring the idea and find your team',
-    ],
-    icon: Trophy,
-  },
-  {
     id: 'earn-posts',
     title: 'Next Hackathon — Earn via Posts',
     badge: 'Jan 5, 2027',
@@ -59,6 +46,19 @@ const TRACKS: {
       'Official kickoff announcement on Jan 5, 2027',
     ],
     icon: Megaphone,
+  },
+  {
+    id: 'crypto-build',
+    title: 'Crypto Build in Public Hackathon',
+    badge: '0 Funds Needed',
+    summary:
+      'Ever thought of launching your own crypto? Join & register now! You just need an idea — we will support and promote you in every way. Best earning opportunity: apply even with 0 funds — we will provide you funds! You find the team.',
+    highlights: [
+      '0 funds needed — Sentinel provides project funds',
+      'Full promotion, launch support & technical mentorship',
+      'You bring the idea and find your team',
+    ],
+    icon: Trophy,
   },
   {
     id: 'networkathon-2026',
@@ -77,13 +77,17 @@ const TRACKS: {
 
 export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
   userProfile,
-  initialTrack = 'crypto-build',
+  initialTrack = 'earn-posts',
   applications,
   onSubmitApplication,
   onNavigateTab,
 }) => {
   const [selectedTrack, setSelectedTrack] =
     useState<HackathonTrackId>(initialTrack);
+
+  useEffect(() => {
+    setSelectedTrack(initialTrack);
+  }, [initialTrack]);
   const [applicantName, setApplicantName] = useState(userProfile.displayName);
   const [applicantEmail, setApplicantEmail] = useState('');
   const [applicantPhone, setApplicantPhone] = useState('');

@@ -206,7 +206,7 @@ export const App: React.FC = () => {
   const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [remoteApiUrl, setRemoteApiUrl] = useState<string>('');
-  const [joinTrack, setJoinTrack] = useState<HackathonTrackId>('crypto-build');
+  const [joinTrack, setJoinTrack] = useState<HackathonTrackId>('earn-posts');
 
   const API_BASE =
     ENV_API_URL || remoteApiUrl || (IS_LOCAL_HOST ? 'http://127.0.0.1:4455' : '');
