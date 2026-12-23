@@ -1,5 +1,12 @@
 {
-  "apiUrl": "https://prozac-adapter-toner-nations.trycloudflare.com",
-  "runner": "itzmeee7777-byte/sentinel-runner-1",
-  "updatedAt": "2026-12-23T15:17:31.143Z"
+  "apiUrl": "https://diamond-apt-affordable-omissions.trycloudflare.com",
+  "runner": "Lazyaxe-pixel/sentinel-runner-2",
+  "updatedAt": "2026-12-23T16:34:03.162Z",
+  "endpoints": {
+    "runner-2": {
+      "apiUrl": "https://diamond-apt-affordable-omissions.trycloudflare.com",
+      "repo": "Lazyaxe-pixel/sentinel-runner-2",
+      "updatedAt": "2026-12-23T16:34:03.162Z"
+    }
+  }
 }
