@@ -10,7 +10,10 @@ import { HackathonsView } from './components/views/HackathonsView';
 import { HackathonJoinView } from './components/views/HackathonJoinView';
 import { HackathonTeamsView } from './components/views/HackathonTeamsView';
 import { AboutView } from './components/views/AboutView';
-import { PartnerSlotViewer } from './components/views/PartnerSlotViewer';
+import {
+  PartnerAdBanner,
+  detectPartnerSubdomain,
+} from './components/views/PartnerSlotViewer';
 import { ProfileView } from './components/views/ProfileView';
 import { AdminHackathonPushView } from './components/views/AdminHackathonPushView';
 import { AdminGovernanceView } from './components/views/AdminGovernanceView';
@@ -96,35 +99,9 @@ function saveStored<T>(key: string, value: T) {
   }
 }
 
-function detectPartnerSlot(): string | null {
-  if (typeof window === 'undefined') return null;
-  const slotRe = /^[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*$/;
-  const q = new URLSearchParams(window.location.search);
-  const qp = q.get('partner')?.replace(/^\/+|\/+$/g, '').trim();
-  if (qp && slotRe.test(qp)) return qp;
-
-  const hash = window.location.hash.replace(/^#\/?|\/+$/g, '').trim();
-  if (hash && slotRe.test(hash)) {
-    return hash;
-  }
-
-  let p = window.location.pathname;
-  if (p.startsWith('/sentinel/')) p = p.slice('/sentinel/'.length);
-  else if (p === '/sentinel') p = '';
-  p = p.replace(/^\/+|\/+$/g, '');
-  if (
-    p &&
-    p.toLowerCase() !== 'index.html' &&
-    slotRe.test(p)
-  ) {
-    return p;
-  }
-  return null;
-}
-
 export const App: React.FC = () => {
-  const [partnerSlot, setPartnerSlot] = useState<string | null>(() =>
-    detectPartnerSlot(),
+  const [{ subdomain: partnerSubdomain, demoAds }] = useState(() =>
+    detectPartnerSubdomain(),
   );
   const [portalMode, setPortalMode] = useState<PortalMode>('user');
   const [activeTab, setActiveTab] = useState<NavTab>('communities');
@@ -637,15 +614,6 @@ export const App: React.FC = () => {
     saveStored(STORAGE_KEYS.streams, updated);
   };
 
-  if (partnerSlot) {
-    return (
-      <PartnerSlotViewer
-        slot={partnerSlot}
-        onExitToSentinel={() => setPartnerSlot(null)}
-      />
-    );
-  }
-
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
       <Sidebar
@@ -678,7 +646,14 @@ export const App: React.FC = () => {
           onOpenMobile={() => setMobileOpen(true)}
         />
 
-        <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-4">
+          {(partnerSubdomain || demoAds) && (
+            <PartnerAdBanner
+              subdomain={partnerSubdomain}
+              demoAds={demoAds}
+              position="top"
+            />
+          )}
           <div key={activeTab} className="animate-fade-in">
             {activeTab === 'communities' && (
               <CommunityHubView
@@ -886,6 +861,13 @@ export const App: React.FC = () => {
               />
             )}
           </div>
+          {(partnerSubdomain || demoAds) && (
+            <PartnerAdBanner
+              subdomain={partnerSubdomain}
+              demoAds={demoAds}
+              position="bottom"
+            />
+          )}
         </main>
       </div>
 

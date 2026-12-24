@@ -1,52 +1,67 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-interface PartnerSlotViewerProps {
-  slot: string;
-  onExitToSentinel: () => void;
+interface SubdomainAdConfig {
+  subdomain: string;
+  parentSubdomain?: string;
+  adNetwork?: string;
+  adScriptUrl?: string;
+  verificationMeta?: string;
+  status?: string;
 }
 
-interface WeightedAdSlot {
-  path: string;
-  url: string;
+interface WeightedAdConfig {
+  subdomain: string;
+  adNetwork: string;
+  adScriptUrl: string;
   weight: number;
 }
 
-const RAW_BASE = 'https://raw.githubusercontent.com/NexusPrime1112/cludlnkfrsre/main';
+const RAW_SUBDOMAIN_BASE =
+  'https://raw.githubusercontent.com/NexusPrime1112/cludlnkfrsre/main/subdomains';
 
-async function fetchSlotUrl(slotPath: string): Promise<string | null> {
-  const clean = slotPath
-    .split('/')
-    .map((s) => encodeURIComponent(s.trim()))
-    .join('/');
-  const lastSeg = encodeURIComponent(slotPath.split('/').pop()?.trim() || slotPath);
+export function detectPartnerSubdomain(): {
+  subdomain: string | null;
+  demoAds: boolean;
+} {
+  if (typeof window === 'undefined') return { subdomain: null, demoAds: false };
+  const q = new URLSearchParams(window.location.search);
+  const demoAds = q.get('demo_ads') === '1';
+  const qSub = q.get('sub')?.trim().toLowerCase();
+  if (qSub && /^[a-z0-9-]+$/.test(qSub)) {
+    return { subdomain: qSub, demoAds };
+  }
 
-  const candidates = [
-    `${RAW_BASE}/${clean}/url.txt?t=${Date.now()}`,
-    `${RAW_BASE}/${clean}/${lastSeg}?t=${Date.now()}`,
-    `${RAW_BASE}/${clean}/index.html?t=${Date.now()}`,
-  ];
-
-  for (const url of candidates) {
-    try {
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) continue;
-      const text = (await res.text()).trim();
-      if (/^https?:\/\/\S+$/i.test(text)) return text;
-      const metaMatch = text.match(
-        /<meta[^>]+name=["']sentinel-partner-url["'][^>]+content=["']([^"']+)["']/i,
-      );
-      if (metaMatch?.[1] && /^https?:\/\//i.test(metaMatch[1])) {
-        return metaMatch[1].trim();
-      }
-    } catch {
-      // try next candidate
+  const host = window.location.hostname.toLowerCase();
+  if (
+    host.endsWith('.sentiniel.online') &&
+    host !== 'www.sentiniel.online' &&
+    host !== 'sentiniel.online'
+  ) {
+    const sub = host.slice(0, -'.sentiniel.online'.length);
+    if (sub && /^[a-z0-9-]+$/.test(sub)) {
+      return { subdomain: sub, demoAds };
     }
   }
-  return null;
+  return { subdomain: null, demoAds };
 }
 
-function pickWeightedIndex(items: WeightedAdSlot[]): number {
+async function fetchSubdomainConfig(
+  sub: string,
+): Promise<SubdomainAdConfig | null> {
+  try {
+    const res = await fetch(
+      `${RAW_SUBDOMAIN_BASE}/${encodeURIComponent(sub)}.json?t=${Date.now()}`,
+      { cache: 'no-store' },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as SubdomainAdConfig;
+    return data && data.subdomain ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+function pickWeightedIndex(items: WeightedAdConfig[]): number {
   const total = items.reduce((acc, item) => acc + item.weight, 0);
   if (total <= 0) return 0;
   let r = Math.random() * total;
@@ -57,142 +72,168 @@ function pickWeightedIndex(items: WeightedAdSlot[]): number {
   return 0;
 }
 
-export const PartnerSlotViewer: React.FC<PartnerSlotViewerProps> = ({
-  slot,
-  onExitToSentinel,
-}) => {
-  const [primaryUrl, setPrimaryUrl] = useState<string | null>(null);
-  const [ancestors, setAncestors] = useState<WeightedAdSlot[]>([]);
-  const [activeAncestorIdx, setActiveAncestorIdx] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const DEMO_ADS = [
+  {
+    brand: 'CloudVault Edge',
+    headline: 'Deploy global Web3 & static apps in 10 seconds — Free 100GB bandwidth',
+    cta: 'Try Free',
+    badge: 'DEMO AD · TOP BANNER',
+  },
+  {
+    brand: 'PixelStream Pro',
+    headline: 'Zero-buffer 4K streaming & community watch rooms built for creators',
+    cta: 'Explore',
+    badge: 'DEMO AD · PARTNER SLOT',
+  },
+];
+
+export const PartnerAdBanner: React.FC<{
+  subdomain: string | null;
+  demoAds?: boolean;
+  position?: 'top' | 'bottom';
+}> = ({ subdomain, demoAds = false, position = 'top' }) => {
+  const [chain, setChain] = useState<WeightedAdConfig[]>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [demoIdx, setDemoIdx] = useState(0);
+  const scriptMountRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (!demoAds) return;
+    const id = setInterval(() => {
+      setDemoIdx((prev) => (prev + 1) % DEMO_ADS.length);
+    }, 15000);
+    return () => clearInterval(id);
+  }, [demoAds]);
+
+  useEffect(() => {
+    if (demoAds || !subdomain) return;
     let cancelled = false;
-    const loadSlot = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const segments = slot
-          .split('/')
-          .map((s) => s.trim())
-          .filter(Boolean);
-        if (!segments.length) throw new Error('Invalid partner link.');
 
-        const fullPath = segments.join('/');
-        const mainUrl = await fetchSlotUrl(fullPath);
-        if (!mainUrl) {
-          throw new Error(`Partner portal "${fullPath}" not found.`);
-        }
+    const loadChain = async () => {
+      const visited = new Set<string>();
+      const collected: WeightedAdConfig[] = [];
+      let cur: string | undefined = subdomain;
+      let depth = 0;
 
-        // Ancestor paths from closest parent up to root, plus Sentinel house slot '0'
-        const ancestorPaths: string[] = [];
-        for (let i = segments.length - 1; i >= 1; i--) {
-          ancestorPaths.push(segments.slice(0, i).join('/'));
-        }
-        if (fullPath !== '0') ancestorPaths.push('0');
-
-        const resolved = await Promise.all(
-          ancestorPaths.map(async (p) => ({ path: p, url: await fetchSlotUrl(p) })),
-        );
-
-        const seen = new Set<string>([mainUrl]);
-        const weighted: WeightedAdSlot[] = [];
-        resolved.forEach((item, idx) => {
-          if (!item.url || seen.has(item.url)) return;
-          seen.add(item.url);
-          weighted.push({
-            path: item.path,
-            url: item.url,
-            weight: Math.pow(0.45, idx),
-          });
-        });
-
-        if (!cancelled) {
-          setPrimaryUrl(mainUrl);
-          setAncestors(weighted);
-          setActiveAncestorIdx(weighted.length ? pickWeightedIndex(weighted) : 0);
-          setLoading(false);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : 'Could not load partner portal.',
+      while (cur && !visited.has(cur) && depth < 5) {
+        visited.add(cur);
+        const cfg = await fetchSubdomainConfig(cur);
+        if (!cfg) break;
+        if (depth === 0 && cfg.verificationMeta && position === 'top') {
+          const match = cfg.verificationMeta.match(
+            /name=["']([^"']+)["'][^>]+content=["']([^"']+)["']/i,
           );
-          setLoading(false);
+          if (match) {
+            let meta = document.querySelector(
+              `meta[name="${match[1]}"]`,
+            ) as HTMLMetaElement | null;
+            if (!meta) {
+              meta = document.createElement('meta');
+              meta.name = match[1];
+              document.head.appendChild(meta);
+            }
+            meta.content = match[2];
+          }
         }
+        if (cfg.adScriptUrl && /^https?:\/\//i.test(cfg.adScriptUrl)) {
+          collected.push({
+            subdomain: cfg.subdomain,
+            adNetwork: cfg.adNetwork || 'Ad Partner',
+            adScriptUrl: cfg.adScriptUrl.trim(),
+            weight: Math.pow(0.45, depth),
+          });
+        }
+        cur = cfg.parentSubdomain?.trim() || undefined;
+        depth++;
+      }
+
+      // House slot '0' share
+      if (!visited.has('0')) {
+        const house = await fetchSubdomainConfig('0');
+        if (house?.adScriptUrl && /^https?:\/\//i.test(house.adScriptUrl)) {
+          collected.push({
+            subdomain: '0',
+            adNetwork: house.adNetwork || 'Sentinel',
+            adScriptUrl: house.adScriptUrl.trim(),
+            weight: Math.pow(0.45, depth),
+          });
+        }
+      }
+
+      if (!cancelled && collected.length > 0) {
+        setChain(collected);
+        setActiveIdx(pickWeightedIndex(collected));
       }
     };
 
-    loadSlot();
+    loadChain();
     return () => {
       cancelled = true;
     };
-  }, [slot]);
+  }, [subdomain, demoAds, position]);
 
   useEffect(() => {
-    if (ancestors.length <= 1) return;
+    if (chain.length <= 1) return;
     const id = setInterval(() => {
-      setActiveAncestorIdx(pickWeightedIndex(ancestors));
+      setActiveIdx(pickWeightedIndex(chain));
     }, 30000);
     return () => clearInterval(id);
-  }, [ancestors]);
+  }, [chain]);
 
-  const activeShare = useMemo(
-    () => ancestors[activeAncestorIdx] || ancestors[0] || null,
-    [ancestors, activeAncestorIdx],
+  const activeAd = useMemo(
+    () => chain[activeIdx] || chain[0] || null,
+    [chain, activeIdx],
   );
 
-  if (loading) {
-    return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 text-slate-700 gap-3">
-        <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
-        <p className="text-xs font-mono text-slate-500">
-          Loading Sentinel Partner Portal /{slot}...
-        </p>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (demoAds || !activeAd || !scriptMountRef.current) return;
+    const container = scriptMountRef.current;
+    container.innerHTML = '';
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = activeAd.adScriptUrl;
+    container.appendChild(script);
+  }, [activeAd, demoAds]);
 
-  if (error || !primaryUrl) {
+  if (demoAds) {
+    const demo = DEMO_ADS[(demoIdx + (position === 'bottom' ? 1 : 0)) % DEMO_ADS.length];
     return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 p-6 text-center gap-3">
-        <AlertCircle className="w-8 h-8 text-amber-600" />
-        <h1 className="text-lg font-bold text-slate-900">Partner Link Unavailable</h1>
-        <p className="text-xs text-slate-600 max-w-md">{error}</p>
+      <div className="w-full rounded-xl bg-gradient-to-r from-slate-50 via-white to-emerald-50/60 border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="px-2 py-0.5 rounded-md bg-slate-200/80 text-[10px] font-mono font-semibold text-slate-600 shrink-0">
+            {demo.badge}
+          </span>
+          <div className="min-w-0">
+            <span className="text-xs font-bold text-slate-900 mr-2">
+              {demo.brand}
+            </span>
+            <span className="text-xs text-slate-600 truncate">
+              {demo.headline}
+            </span>
+          </div>
+        </div>
         <button
           type="button"
-          onClick={onExitToSentinel}
-          className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
+          onClick={() => {}}
+          className="px-3 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-600/30 text-[11px] font-semibold text-emerald-700 shrink-0 cursor-pointer"
         >
-          Open Sentinel Main Portal
+          {demo.cta}
         </button>
       </div>
     );
   }
 
+  if (!activeAd) return null;
+
   return (
-    <div className="fixed inset-0 w-screen h-screen flex flex-col bg-white overflow-hidden">
-      <iframe
-        src={primaryUrl}
-        title={`Sentinel Partner ${slot}`}
-        className="w-full flex-1 border-0"
-        allow="autoplay; fullscreen; clipboard-read; clipboard-write"
+    <div className="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 flex items-center justify-between gap-2 overflow-hidden min-h-[58px]">
+      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 shrink-0">
+        Sponsored · {activeAd.adNetwork}
+      </span>
+      <div
+        ref={scriptMountRef}
+        className="flex-1 flex items-center justify-center min-h-[50px] overflow-hidden"
       />
-      {activeShare && (
-        <div
-          aria-label="Sentinel Partner Network Share"
-          className="w-full h-[48px] shrink-0 border-t border-slate-200 bg-slate-50 overflow-hidden"
-        >
-          <iframe
-            key={activeShare.url}
-            src={activeShare.url}
-            title={`Network Share ${activeShare.path}`}
-            className="w-full h-full border-0"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-          />
-        </div>
-      )}
     </div>
   );
 };
