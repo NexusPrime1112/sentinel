@@ -40,9 +40,30 @@ const ROLE_OPTIONS: HackathonTeamRole[] = [
 ];
 
 const HACKATHON_CHOICES = [
-  { id: 'crypto-build', title: 'Crypto Build in Public Hackathon', dates: 'Starts Jan 5, 2027' },
-  { id: 'networkathon-2026', title: 'Networkathon 2026 — Global Edge Sprint', dates: 'Dec 20, 2026 – Jan 20, 2027' },
-  { id: 'webrtc-media', title: 'Sentinel WebRTC Media Challenge', dates: 'Jan 10 – Jan 24, 2027' },
+  {
+    id: 'crypto-build',
+    title: 'Crypto Build in Public Hackathon',
+    dates: 'Starts Jan 5, 2027 • Meeting Jan 6, 2027',
+    description:
+      'Launch your own crypto idea with 0 funds needed — Sentinel provides project funding, promotion, and technical mentorship. Bring your idea, join as a member or lead a team!',
+    prizePool: '0 Funds Needed • Full Funding & Launch Support',
+  },
+  {
+    id: 'networkathon-2026',
+    title: 'Networkathon 2026 — Global Edge Sprint',
+    dates: 'Dec 20, 2026 – Jan 20, 2027',
+    description:
+      'Started by Baylight Community. Grow your community, claim daily points (+50 pts/code), build in teams, and unlock the Rewards Gateway.',
+    prizePool: 'Claude Pro, Cash Prizes, BigBasket & Starbucks Vouchers',
+  },
+  {
+    id: 'webrtc-media',
+    title: 'Sentinel WebRTC Media Challenge',
+    dates: 'Jan 10 – Jan 24, 2027',
+    description:
+      'Build low-latency browser watch-party and cloud-gaming extensions for Sentinel communities.',
+    prizePool: '$5,000 Pool + Goodies + Pro Subscriptions',
+  },
 ];
 
 export const HackathonTeamsView: React.FC<HackathonTeamsViewProps> = ({
@@ -63,13 +84,36 @@ export const HackathonTeamsView: React.FC<HackathonTeamsViewProps> = ({
   const [newTeamName, setNewTeamName] = useState('');
   const [newTeamHackathonId, setNewTeamHackathonId] = useState('crypto-build');
   const [newTeamDesc, setNewTeamDesc] = useState('');
+  const [selectedHackathonId, setSelectedHackathonId] = useState<string | null>(null);
+  const [joinedHackathonIds, setJoinedHackathonIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('sentinel_joined_hackathons_v1');
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const handleJoinHackathon = (hackathonId: string) => {
+    if (!joinedHackathonIds.includes(hackathonId)) {
+      const next = [...joinedHackathonIds, hackathonId];
+      setJoinedHackathonIds(next);
+      try {
+        localStorage.setItem('sentinel_joined_hackathons_v1', JSON.stringify(next));
+      } catch {}
+    }
+    setFeedback({
+      ok: true,
+      text: 'Joined hackathon! You can now Create a Team or Find & Apply to Teams below.',
+    });
+  };
 
   const allHackathons = useMemo(() => {
-    const map = new Map<string, { id: string; title: string; dates: string; prizePool?: string; status?: string }>();
+    const map = new Map<string, { id: string; title: string; dates: string; description?: string; prizePool?: string; status?: string }>();
     HACKATHON_CHOICES.forEach((h) => map.set(h.id, h));
     hackathons.forEach((h) => {
       if (!map.has(h.id)) {
-        map.set(h.id, { id: h.id, title: h.title, dates: h.dates, prizePool: h.prizeSummary, status: h.status });
+        map.set(h.id, { id: h.id, title: h.title, dates: h.dates, description: h.subtitle, prizePool: h.prizeSummary, status: h.status });
       }
     });
     return Array.from(map.values());
@@ -713,56 +757,127 @@ export const HackathonTeamsView: React.FC<HackathonTeamsViewProps> = ({
 
       {/* 4. Find Hackathons */}
       {subTab === 'hackathons' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {allHackathons.map((h) => (
-            <div
-              key={h.id}
-              className="rounded-2xl bg-white border border-slate-200 p-5 space-y-3 flex flex-col justify-between"
-            >
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600/15 text-[10px] font-mono font-semibold text-emerald-700">
-                  <Sparkles className="w-3 h-3" />
-                  <span>{h.dates}</span>
+        <div className="space-y-4">
+          {selectedHackathonId ? (
+            (() => {
+              const h = allHackathons.find((x) => x.id === selectedHackathonId) || allHackathons[0];
+              const isJoined =
+                joinedHackathonIds.includes(h.id) || Boolean(hasTeamForHackathon(h.id));
+              return (
+                <div className="rounded-2xl bg-white border border-emerald-500/40 p-6 space-y-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedHackathonId(null)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+                    >
+                      ← Back to All Hackathons
+                    </button>
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600/15 text-[11px] font-mono font-semibold text-emerald-700">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>{h.dates}</span>
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h2 className="text-xl font-bold text-slate-900">{h.title}</h2>
+                    {h.prizePool && (
+                      <div className="text-xs font-semibold text-emerald-700">
+                        Rewards / Support: {h.prizePool}
+                      </div>
+                    )}
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {h.description || 'Build and collaborate with Sentinel builders.'}
+                    </p>
+                  </div>
+
+                  {!isJoined ? (
+                    <div className="pt-2 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleJoinHackathon(h.id)}
+                        className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shadow-sm"
+                      >
+                        Join Hackathon
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNavigateTab('join-hackathon')}
+                        className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer"
+                      >
+                        Open Full Registration Form
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="pt-2 space-y-3 border-t border-slate-100">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Joined — Now you can Create or Find a Team</span>
+                      </div>
+                      <div className="flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNewTeamHackathonId(h.id);
+                            setSubTab('create');
+                          }}
+                          className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          + Create Team
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFilterHackathon(h.id);
+                            setSubTab('find');
+                          }}
+                          className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Find Teams
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">{h.title}</h3>
-                {h.prizePool && (
-                  <p className="text-xs text-emerald-700 font-medium">{h.prizePool}</p>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNewTeamHackathonId(h.id);
-                    setSubTab('create');
-                  }}
-                  className="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
-                >
-                  Create Team
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilterHackathon(h.id);
-                    setSubTab('find');
-                  }}
-                  className="flex-1 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold cursor-pointer"
-                >
-                  Find Teams
-                </button>
-              </div>
+              );
+            })()
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {allHackathons.map((h) => {
+                const isJoined =
+                  joinedHackathonIds.includes(h.id) || Boolean(hasTeamForHackathon(h.id));
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => setSelectedHackathonId(h.id)}
+                    className="text-left rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 p-5 space-y-2.5 flex flex-col justify-between transition-all cursor-pointer shadow-xs"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600/15 text-[10px] font-mono font-semibold text-emerald-700">
+                          <Sparkles className="w-3 h-3" />
+                          <span>{h.dates}</span>
+                        </span>
+                        {isJoined && (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[10px] font-semibold text-emerald-800">
+                            Joined
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-900">{h.title}</h3>
+                      <p className="text-xs text-slate-600 line-clamp-3">
+                        {h.description || h.prizePool}
+                      </p>
+                    </div>
+                    <div className="pt-2 text-xs font-semibold text-emerald-700">
+                      Tap for description &amp; Join →
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-          ))}
-          <div className="md:col-span-3 flex justify-center pt-2">
-            <button
-              type="button"
-              onClick={() => onNavigateTab('join-hackathon')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-emerald-700 hover:border-emerald-500 cursor-pointer"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Open Hackathon Registration Form</span>
-            </button>
-          </div>
+          )}
         </div>
       )}
     </div>
