@@ -10,7 +10,6 @@ import { HackathonsView } from './components/views/HackathonsView';
 import { HackathonJoinView } from './components/views/HackathonJoinView';
 import { HackathonTeamsView } from './components/views/HackathonTeamsView';
 import { AboutView } from './components/views/AboutView';
-import { CollabPageView } from './components/views/CollabPageView';
 import { PartnerSlotViewer } from './components/views/PartnerSlotViewer';
 import { ProfileView } from './components/views/ProfileView';
 import { AdminHackathonPushView } from './components/views/AdminHackathonPushView';
@@ -97,18 +96,6 @@ function saveStored<T>(key: string, value: T) {
   }
 }
 
-function detectCollabDomain(): boolean {
-  if (typeof window === 'undefined') return false;
-  const host = window.location.hostname.toLowerCase();
-  const hash = window.location.hash.toLowerCase();
-  const q = new URLSearchParams(window.location.search);
-  return (
-    host.includes('sentiniel.info') ||
-    hash === '#collab' ||
-    q.get('mode') === 'collab'
-  );
-}
-
 function detectPartnerSlot(): string | null {
   if (typeof window === 'undefined') return null;
   const slotRe = /^[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*$/;
@@ -117,7 +104,7 @@ function detectPartnerSlot(): string | null {
   if (qp && slotRe.test(qp)) return qp;
 
   const hash = window.location.hash.replace(/^#\/?|\/+$/g, '').trim();
-  if (hash && hash.toLowerCase() !== 'collab' && slotRe.test(hash)) {
+  if (hash && slotRe.test(hash)) {
     return hash;
   }
 
@@ -128,7 +115,6 @@ function detectPartnerSlot(): string | null {
   if (
     p &&
     p.toLowerCase() !== 'index.html' &&
-    p.toLowerCase() !== 'collab' &&
     slotRe.test(p)
   ) {
     return p;
@@ -140,12 +126,9 @@ export const App: React.FC = () => {
   const [partnerSlot, setPartnerSlot] = useState<string | null>(() =>
     detectPartnerSlot(),
   );
-  const isCollabSite = detectCollabDomain();
   const [portalMode, setPortalMode] = useState<PortalMode>('user');
-  const [activeTab, setActiveTab] = useState<NavTab>(() =>
-    isCollabSite ? 'collab' : 'communities',
-  );
-  const [showWelcomePopup, setShowWelcomePopup] = useState(() => !isCollabSite);
+  const [activeTab, setActiveTab] = useState<NavTab>('communities');
+  const [showWelcomePopup, setShowWelcomePopup] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [nodeStatus, setNodeStatus] = useState<NodeStatus>('active');
   const [telemetry, setTelemetry] =
@@ -844,10 +827,6 @@ export const App: React.FC = () => {
                 targets={streamTargets}
                 onUpdateTargetUrl={handleUpdateStreamUrl}
               />
-            )}
-
-            {activeTab === 'collab' && (
-              <CollabPageView resolveApiBase={resolveApiBase} />
             )}
 
             {activeTab === 'overview' && (

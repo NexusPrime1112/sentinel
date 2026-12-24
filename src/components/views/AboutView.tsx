@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   BookOpen,
   Crown,
@@ -9,78 +9,121 @@ import {
   Users,
 } from 'lucide-react';
 
+const LAYERS_3D = [
+  {
+    id: 'layer-1',
+    tag: 'LAYER 01 · IDENTITY',
+    title: 'Browser Node & Sentinel ID',
+    detail: 'Each member gets a unique SNT ID & sharable Networkathon code.',
+    accent: 'from-emerald-500/20 to-teal-500/10 border-emerald-500/40',
+  },
+  {
+    id: 'layer-2',
+    tag: 'LAYER 02 · COORDINATION',
+    title: 'Communities & Hackathon Teams',
+    detail: 'Join 1 verified community and multiple Hackathon Teams with Leader role controls.',
+    accent: 'from-sky-500/20 to-emerald-500/10 border-sky-500/40',
+  },
+  {
+    id: 'layer-3',
+    tag: 'LAYER 03 · COMPETITION',
+    title: 'Community Wars & Daily Streak',
+    detail: 'Daily +50/+100/+5 points, streak milestones, and rank-matched 1v1 Wars.',
+    accent: 'from-violet-500/20 to-emerald-500/10 border-violet-500/40',
+  },
+  {
+    id: 'layer-4',
+    tag: 'LAYER 04 · REWARDS',
+    title: 'Rewards Gateway & Annual Drops',
+    detail: 'Top communities unlock annual secret rewards and hackathon hosting.',
+    accent: 'from-amber-500/20 to-emerald-500/10 border-amber-500/40',
+  },
+];
+
 export const AboutView: React.FC = () => {
+  const [activeLayer, setActiveLayer] = useState(0);
+
   return (
     <div className="space-y-6 max-w-5xl">
-      {/* Hero & Animated Network Visualization */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
-        <div className="lg:col-span-2 space-y-2.5">
+      {/* Hero & Interactive 3D Isometric Network Architecture */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-center overflow-hidden shadow-xs">
+        <div className="space-y-3">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-600/15 border border-emerald-600/35 text-[11px] font-mono text-emerald-700">
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Sentinel Architecture &amp; Guide</span>
+            <span>Sentinel 3D Architecture &amp; Guide</span>
           </div>
-          <h2 className="text-lg font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-slate-900">
             About Sentinel — How the Network Works
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Sentinel is a browser-native decentralized community and edge
             network. Users collaborate inside structured communities, join
-            multiple Global Teams, compete in Community Wars &amp; Networkathon,
+            multiple Hackathon Teams, compete in Community Wars &amp; Networkathon,
             and earn rewards together.
           </p>
+
+          <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+            <div className="text-[10px] font-mono font-bold text-emerald-700">
+              {LAYERS_3D[activeLayer].tag}
+            </div>
+            <div className="text-sm font-bold text-slate-900">
+              {LAYERS_3D[activeLayer].title}
+            </div>
+            <p className="text-xs text-slate-600">
+              {LAYERS_3D[activeLayer].detail}
+            </p>
+          </div>
         </div>
 
-        {/* Animated SVG Mesh Node Diagram */}
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <svg
-            viewBox="0 0 220 120"
-            className="w-full h-28"
-            role="img"
-            aria-label="Animated Sentinel network nodes"
+        {/* Interactive 3D Stacked Perspective Layers */}
+        <div
+          className="relative py-6 px-4 flex flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 border border-slate-800 shadow-inner"
+          style={{ perspective: '1000px' }}
+        >
+          <div
+            className="w-full max-w-xs space-y-2.5 transition-transform duration-500"
+            style={{
+              transform: 'rotateX(16deg) rotateY(-14deg)',
+              transformStyle: 'preserve-3d',
+            }}
           >
-            <line
-              x1="40"
-              y1="60"
-              x2="110"
-              y2="30"
-              stroke="#CBD5E1"
-              strokeWidth="1.5"
-            />
-            <line
-              x1="40"
-              y1="60"
-              x2="110"
-              y2="90"
-              stroke="#CBD5E1"
-              strokeWidth="1.5"
-            />
-            <line
-              x1="110"
-              y1="30"
-              x2="180"
-              y2="60"
-              stroke="#059669"
-              strokeWidth="1.5"
-              strokeDasharray="4 3"
-            />
-            <line
-              x1="110"
-              y1="90"
-              x2="180"
-              y2="60"
-              stroke="#059669"
-              strokeWidth="1.5"
-              strokeDasharray="4 3"
-            />
-            <circle cx="40" cy="60" r="9" fill="#059669" fillOpacity="0.16" />
-            <circle cx="40" cy="60" r="4" fill="#059669" />
-            <circle cx="110" cy="30" r="9" fill="#059669" fillOpacity="0.16" />
-            <circle cx="110" cy="30" r="4" fill="#047857" />
-            <circle cx="110" cy="90" r="9" fill="#059669" fillOpacity="0.16" />
-            <circle cx="110" cy="90" r="4" fill="#047857" />
-            <circle cx="180" cy="60" r="11" fill="#059669" fillOpacity="0.2" />
-            <circle cx="180" cy="60" r="5" fill="#059669" />
-          </svg>
+            {LAYERS_3D.map((layer, idx) => {
+              const isSelected = activeLayer === idx;
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  onClick={() => setActiveLayer(idx)}
+                  onMouseEnter={() => setActiveLayer(idx)}
+                  style={{
+                    transform: isSelected
+                      ? 'translateZ(22px) scale(1.03)'
+                      : 'translateZ(0px)',
+                  }}
+                  className={`w-full text-left px-4 py-2.5 rounded-xl border bg-gradient-to-r backdrop-blur-md transition-all duration-300 cursor-pointer ${
+                    layer.accent
+                  } ${
+                    isSelected
+                      ? 'shadow-[0_12px_28px_-6px_rgba(16,185,129,0.45)] ring-1 ring-emerald-400/60'
+                      : 'opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-mono font-bold text-emerald-300">
+                      {layer.tag}
+                    </span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  </div>
+                  <div className="text-xs font-bold text-white mt-0.5">
+                    {layer.title}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4 text-[10px] font-mono text-emerald-300/70">
+            Click or hover any 3D layer to inspect
+          </div>
         </div>
       </div>
 

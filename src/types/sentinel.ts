@@ -10,7 +10,6 @@ export type NavTab =
   | 'movies'
   | 'games'
   | 'about'
-  | 'collab'
   | 'profile'
   | 'overview'
   | 'admin-hackathons'

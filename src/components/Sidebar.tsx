@@ -5,7 +5,6 @@ import {
   Coins,
   Film,
   Gamepad2,
-  Globe,
   Sparkles,
   Trophy,
   User,
@@ -41,7 +40,6 @@ const USER_NAV: NavItem[] = [
   { id: 'hackathons', label: 'Hackathons & Wars', icon: Trophy, badge: 'Live' },
   { id: 'join-hackathon', label: 'Join Hackathon', icon: Sparkles, badge: 'Open' },
   { id: 'opportunities', label: 'Earn & Opportunities', icon: Coins },
-  { id: 'collab', label: 'Partner Collab', icon: Globe, badge: 'New' },
   { id: 'profile', label: 'Profile & Points', icon: User },
   { id: 'about', label: 'About', icon: BookOpen },
 ];

@@ -51,10 +51,6 @@ const TAB_TITLES: Record<NavTab, { title: string; subtitle: string }> = {
     title: 'Earn & Opportunities',
     subtitle: 'Networkathon 2026 rewards, Jan 5th launches & events calendar',
   },
-  collab: {
-    title: 'Partner Collab',
-    subtitle: 'Apply for your custom sentiniel.online partner URL & monetization stack',
-  },
   hackathons: {
     title: 'Hackathons & Community Wars',
     subtitle: 'Claim daily points, compete in rank-matched Wars & win rewards',
