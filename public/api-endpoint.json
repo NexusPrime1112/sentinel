@@ -1,7 +1,7 @@
 {
-  "apiUrl": "https://bridge-stevens-gem-jones.z1.trycloudflare.com",
+  "apiUrl": "https://short-pens-awards-kind.trycloudflare.com",
   "runner": "spyder-byte-pixel/sentinel-runner-3",
-  "updatedAt": "2026-12-24T08:48:48.538Z",
+  "updatedAt": "2026-12-24T11:38:43.022Z",
   "endpoints": {
     "runner-2": {
       "apiUrl": "https://diamond-apt-affordable-omissions.trycloudflare.com",
@@ -9,9 +9,9 @@
       "updatedAt": "2026-12-23T16:34:03.162Z"
     },
     "runner-3": {
-      "apiUrl": "https://bridge-stevens-gem-jones.z1.trycloudflare.com",
+      "apiUrl": "https://short-pens-awards-kind.trycloudflare.com",
       "repo": "spyder-byte-pixel/sentinel-runner-3",
-      "updatedAt": "2026-12-24T08:48:48.537Z"
+      "updatedAt": "2026-12-24T11:38:43.022Z"
     }
   }
 }
