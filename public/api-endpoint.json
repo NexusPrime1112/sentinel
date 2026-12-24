@@ -1,7 +1,7 @@
 {
-  "apiUrl": "https://libraries-denver-africa-locally.trycloudflare.com",
+  "apiUrl": "https://quantitative-roots-mercy-corresponding.trycloudflare.com",
   "runner": "spyder-byte-pixel/sentinel-runner-3",
-  "updatedAt": "2026-12-24T02:43:21.014Z",
+  "updatedAt": "2026-12-24T05:42:37.640Z",
   "endpoints": {
     "runner-2": {
       "apiUrl": "https://diamond-apt-affordable-omissions.trycloudflare.com",
@@ -9,9 +9,9 @@
       "updatedAt": "2026-12-23T16:34:03.162Z"
     },
     "runner-3": {
-      "apiUrl": "https://libraries-denver-africa-locally.trycloudflare.com",
+      "apiUrl": "https://quantitative-roots-mercy-corresponding.trycloudflare.com",
       "repo": "spyder-byte-pixel/sentinel-runner-3",
-      "updatedAt": "2026-12-24T02:43:21.014Z"
+      "updatedAt": "2026-12-24T05:42:37.640Z"
     }
   }
 }
