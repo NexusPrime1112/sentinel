@@ -8,6 +8,7 @@ import { TeamsView } from './components/views/TeamsView';
 import { OpportunitiesView } from './components/views/OpportunitiesView';
 import { HackathonsView } from './components/views/HackathonsView';
 import { HackathonJoinView } from './components/views/HackathonJoinView';
+import { HackathonTeamsView } from './components/views/HackathonTeamsView';
 import { AboutView } from './components/views/AboutView';
 import { CollabPageView } from './components/views/CollabPageView';
 import { PartnerSlotViewer } from './components/views/PartnerSlotViewer';
@@ -43,6 +44,7 @@ import {
   GlobalHackathon,
   GlobalTeam,
   HackathonApplication,
+  HackathonTeam,
   HackathonTrackId,
   NavTab,
   NetworkathonState,
@@ -73,6 +75,7 @@ const STORAGE_KEYS = {
   wars: 'sentinel_wars_v1',
   networkathon: 'sentinel_networkathon_v2',
   applications: 'sentinel_hackathon_applications_v2',
+  hackathonTeams: 'sentinel_hackathon_teams_v1',
   signedIn: 'sentinel_signed_in_v2',
   users: 'sentinel_registered_users_v2',
 };
@@ -179,6 +182,9 @@ export const App: React.FC = () => {
   );
   const [applications, setApplications] = useState<HackathonApplication[]>(() =>
     loadStored(STORAGE_KEYS.applications, []),
+  );
+  const [hackathonTeams, setHackathonTeams] = useState<HackathonTeam[]>(() =>
+    loadStored(STORAGE_KEYS.hackathonTeams, []),
   );
   const [isSignedIn, setIsSignedIn] = useState<boolean>(() =>
     loadStored(STORAGE_KEYS.signedIn, false),
@@ -709,6 +715,19 @@ export const App: React.FC = () => {
               />
             )}
 
+            {activeTab === 'hackathon-teams' && (
+              <HackathonTeamsView
+                teams={hackathonTeams}
+                hackathons={hackathons}
+                userProfile={userProfile}
+                onUpdateTeams={(next) => {
+                  setHackathonTeams(next);
+                  saveStored(STORAGE_KEYS.hackathonTeams, next);
+                }}
+                onNavigateTab={setActiveTab}
+              />
+            )}
+
             {activeTab === 'opportunities' && (
               <OpportunitiesView
                 networkathon={networkathon}
@@ -741,6 +760,59 @@ export const App: React.FC = () => {
                 applications={applications}
                 onSubmitApplication={handleSubmitApplication}
                 onNavigateTab={setActiveTab}
+                onRegisterTeamFromApplication={(opts) => {
+                  if (opts.mode === 'lead') {
+                    const alreadyInHackathon = hackathonTeams.some(
+                      (t) =>
+                        t.hackathonId === opts.trackId &&
+                        (t.leaderHandle === userProfile.handle ||
+                          t.members.some((m) => m.handle === userProfile.handle)),
+                    );
+                    if (alreadyInHackathon) return;
+                    const created: HackathonTeam = {
+                      id: `HT-${Date.now().toString(36).toUpperCase()}`,
+                      code: opts.teamCode,
+                      name: opts.teamName || `${userProfile.displayName}'s Team`,
+                      hackathonId: opts.trackId,
+                      hackathonTitle: opts.trackTitle,
+                      leaderHandle: userProfile.handle,
+                      leaderName: userProfile.displayName,
+                      description: opts.description || 'Hackathon squad',
+                      members: [
+                        {
+                          handle: userProfile.handle,
+                          name: userProfile.displayName,
+                          role: 'Team Leader',
+                          joinedAt: new Date().toLocaleDateString(),
+                        },
+                      ],
+                      joinRequests: [],
+                      createdAt: new Date().toLocaleDateString(),
+                    };
+                    const next = [created, ...hackathonTeams];
+                    setHackathonTeams(next);
+                    saveStored(STORAGE_KEYS.hackathonTeams, next);
+                  } else if (opts.mode === 'join' && opts.teamCode) {
+                    const next = hackathonTeams.map((t) => {
+                      if (t.code.toUpperCase() !== opts.teamCode.toUpperCase()) return t;
+                      if (t.members.some((m) => m.handle === userProfile.handle)) return t;
+                      return {
+                        ...t,
+                        members: [
+                          ...t.members,
+                          {
+                            handle: userProfile.handle,
+                            name: userProfile.displayName,
+                            role: 'Member' as const,
+                            joinedAt: new Date().toLocaleDateString(),
+                          },
+                        ],
+                      };
+                    });
+                    setHackathonTeams(next);
+                    saveStored(STORAGE_KEYS.hackathonTeams, next);
+                  }
+                }}
               />
             )}
 

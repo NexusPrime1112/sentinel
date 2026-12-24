@@ -37,6 +37,7 @@ interface NavItem {
 const USER_NAV: NavItem[] = [
   { id: 'communities', label: 'Community', icon: Users, dot: true },
   { id: 'teams', label: 'Teams', icon: Briefcase },
+  { id: 'hackathon-teams', label: 'Hackathon Teams', icon: Trophy, badge: 'Manage' },
   { id: 'hackathons', label: 'Hackathons & Wars', icon: Trophy, badge: 'Live' },
   { id: 'join-hackathon', label: 'Join Hackathon', icon: Sparkles, badge: 'Open' },
   { id: 'opportunities', label: 'Earn & Opportunities', icon: Coins },

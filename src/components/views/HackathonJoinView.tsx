@@ -24,6 +24,14 @@ interface HackathonJoinViewProps {
   applications: HackathonApplication[];
   onSubmitApplication: (app: HackathonApplication) => void;
   onNavigateTab: (tab: NavTab) => void;
+  onRegisterTeamFromApplication?: (opts: {
+    trackId: HackathonTrackId;
+    trackTitle: string;
+    mode: 'join' | 'lead';
+    teamCode: string;
+    teamName?: string;
+    description?: string;
+  }) => void;
 }
 
 const TRACKS: {
@@ -81,6 +89,7 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
   applications,
   onSubmitApplication,
   onNavigateTab,
+  onRegisterTeamFromApplication,
 }) => {
   const [selectedTrack, setSelectedTrack] =
     useState<HackathonTrackId>(initialTrack);
@@ -97,6 +106,12 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
     'looking-for-team' | 'have-team'
   >('looking-for-team');
   const [teamNotes, setTeamNotes] = useState('');
+  const [joinTeamCode, setJoinTeamCode] = useState('');
+  const [interestedInTeam, setInterestedInTeam] = useState(true);
+  const [leaderTeamName, setLeaderTeamName] = useState('');
+  const [leaderTeamCode] = useState(
+    () => `TEAM-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+  );
   const [socialHandle, setSocialHandle] = useState('');
   const [wantCryptoRewards, setWantCryptoRewards] = useState(false);
   const [justSubmitted, setJustSubmitted] =
@@ -132,16 +147,40 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
         ? `Role: ${teamStatus === 'have-team' ? 'Team Leader (50+ team)' : 'Member'}${wantCryptoRewards ? ' • Wants Crypto Rewards' : ''}`
         : ideaPitch.trim(),
       teamStatus,
-      teamNotes: `${teamNotes.trim()}${wantCryptoRewards ? ' [Interested in Crypto Rewards]' : ''}`.trim(),
+      teamNotes:
+        teamStatus === 'have-team'
+          ? `Team Code: ${leaderTeamCode} • ${leaderTeamName.trim() || ideaTitle.trim()} • ${teamNotes.trim()}`.trim()
+          : `${joinTeamCode.trim() ? `Join Code: ${joinTeamCode.trim().toUpperCase()} ` : ''}${interestedInTeam ? '[Interested in joining a team]' : ''}`.trim(),
       socialHandle: socialHandle.trim(),
       submittedAt: new Date().toLocaleString(),
       status: 'Submitted',
     };
     onSubmitApplication(newApp);
+    if (onRegisterTeamFromApplication && !isSocialPromo) {
+      if (teamStatus === 'have-team') {
+        onRegisterTeamFromApplication({
+          trackId: selectedTrack,
+          trackTitle: activeTrack.title,
+          mode: 'lead',
+          teamCode: leaderTeamCode,
+          teamName: leaderTeamName.trim() || ideaTitle.trim(),
+          description: ideaPitch.trim(),
+        });
+      } else if (joinTeamCode.trim()) {
+        onRegisterTeamFromApplication({
+          trackId: selectedTrack,
+          trackTitle: activeTrack.title,
+          mode: 'join',
+          teamCode: joinTeamCode.trim().toUpperCase(),
+        });
+      }
+    }
     setJustSubmitted(newApp);
     setIdeaTitle('');
     setIdeaPitch('');
     setTeamNotes('');
+    setJoinTeamCode('');
+    setLeaderTeamName('');
   };
 
   return (
@@ -222,6 +261,40 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
 
       {/* Main Grid: Registration Form + Track Details */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {selectedTrack === 'earn-posts' ? (
+          <div className="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 space-y-4 flex flex-col justify-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600/15 border border-emerald-600/30 text-[11px] font-mono font-semibold text-emerald-700 w-fit">
+              <Megaphone className="w-3.5 h-3.5" />
+              <span>NO REGISTRATION NEEDED · JAN 5, 2027</span>
+            </div>
+            <h3 className="text-xl font-bold text-slate-900">
+              Next Hackathon — Earn via Posts
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              <strong>No registration is needed!</strong> Announcing on{' '}
+              <strong>January 5, 2027</strong> for all communities and members:
+              users will earn rewards <strong>individually</strong> for their posts
+              (just 100+ followers needed), and communities will receive{' '}
+              <strong>separate community rewards</strong>!
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('communities')}
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+              >
+                Open Community Hub
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateTab('hackathon-teams')}
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer"
+              >
+                Open Hackathon Teams
+              </button>
+            </div>
+          </div>
+        ) : (
         <form
           onSubmit={handleSubmit}
           className="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 space-y-4"
@@ -303,23 +376,19 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
 
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-slate-900">
-                Social Profile (X / IG / YouTube){' '}
-                {selectedTrack === 'earn-posts' ? '*' : '(Optional)'}
+                Social Profile (X / IG / YouTube) (Optional)
               </span>
               <input
                 type="text"
-                required={selectedTrack === 'earn-posts'}
                 value={socialHandle}
                 onChange={(e) => setSocialHandle(e.target.value)}
-                placeholder="@yourhandle (100+ followers for Earn via Posts)"
+                placeholder="@yourhandle"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900"
               />
             </label>
           </div>
 
-          {selectedTrack !== 'earn-posts' && (
-            <>
-              <label className="block space-y-1.5">
+          <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-slate-900">
                   Project / Crypto Idea Title *
                 </span>
@@ -350,8 +419,6 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs text-slate-900 resize-none"
                 />
               </label>
-            </>
-          )}
 
           <div className="space-y-3">
             <div className="space-y-1.5">
@@ -385,30 +452,83 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
                 >
                   <div>Lead a Team (Leadership Role)</div>
                   <div className="text-[10px] font-normal opacity-80">
-                    Leaders get a cut in every promotion (must have a team of 50)
+                    Provide team members or share your Team Code so members join later
                   </div>
                 </button>
               </div>
             </div>
 
-            <label className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={wantCryptoRewards}
-                onChange={(e) => setWantCryptoRewards(e.target.checked)}
-                className="w-4 h-4 accent-emerald-600 rounded"
-              />
-              <span className="text-xs font-semibold text-slate-900">
-                Interested in Crypto — Want Crypto Rewards
-              </span>
-            </label>
+            {teamStatus === 'looking-for-team' ? (
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-slate-800">
+                    Team Code to Join (Optional)
+                  </span>
+                  <input
+                    type="text"
+                    value={joinTeamCode}
+                    onChange={(e) => setJoinTeamCode(e.target.value.toUpperCase())}
+                    placeholder="e.g. TEAM-4F9A (leave blank if joining solo)"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono"
+                  />
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={interestedInTeam}
+                    onChange={(e) => setInterestedInTeam(e.target.checked)}
+                    className="w-4 h-4 accent-emerald-600 rounded"
+                  />
+                  <span className="text-xs text-slate-700 font-medium">
+                    Interested to join a team (show me as open to teams)
+                  </span>
+                </label>
+              </div>
+            ) : (
+              <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-900">
+                    Your Shareable Team Code (members can join later):
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 font-mono text-xs font-bold text-emerald-700">
+                    {leaderTeamCode}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={leaderTeamName}
+                  onChange={(e) => setLeaderTeamName(e.target.value)}
+                  placeholder="Team Name (e.g. Sentinel Builders)"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs"
+                />
+                <input
+                  type="text"
+                  value={teamNotes}
+                  onChange={(e) => setTeamNotes(e.target.value)}
+                  placeholder="Initial Team Members / Roles (Optional — you can edit roles anytime in Hackathon Teams)"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs"
+                />
+              </div>
+            )}
+
+            {selectedTrack !== 'crypto-build' && (
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={wantCryptoRewards}
+                  onChange={(e) => setWantCryptoRewards(e.target.checked)}
+                  className="w-4 h-4 accent-emerald-600 rounded"
+                />
+                <span className="text-xs font-semibold text-slate-900">
+                  Interested in Crypto — Want Crypto Rewards
+                </span>
+              </label>
+            )}
           </div>
 
           <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
             <span className="text-[11px] text-slate-600">
-              {selectedTrack === 'earn-posts'
-                ? 'Just 100 followers needed in social media • 0 entry fee'
-                : '0 entry fee • 0 funds needed • Instant registration receipt'}
+              0 entry fee • 0 funds needed • Instant registration receipt
             </span>
             <button
               type="submit"
@@ -419,6 +539,7 @@ export const HackathonJoinView: React.FC<HackathonJoinViewProps> = ({
             </button>
           </div>
         </form>
+        )}
 
         {/* Right Column: Track Highlights & Submitted Applications */}
         <div className="space-y-5">

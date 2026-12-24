@@ -43,6 +43,10 @@ const TAB_TITLES: Record<NavTab, { title: string; subtitle: string }> = {
     title: 'Global Teams & Projects',
     subtitle: 'Active Networkathon sprints & upcoming learn-and-earn projects',
   },
+  'hackathon-teams': {
+    title: 'Hackathon Teams',
+    subtitle: 'Create & manage teams, edit member roles, apply to join & find hackathons',
+  },
   opportunities: {
     title: 'Earn & Opportunities',
     subtitle: 'Networkathon 2026 rewards, Jan 5th launches & events calendar',

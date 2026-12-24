@@ -3,6 +3,7 @@ export type PortalMode = 'user' | 'admin';
 export type NavTab =
   | 'communities'
   | 'teams'
+  | 'hackathon-teams'
   | 'opportunities'
   | 'hackathons'
   | 'join-hackathon'
@@ -20,6 +21,44 @@ export type NavTab =
   | 'settings';
 
 export type HackathonTrackId = 'crypto-build' | 'earn-posts' | 'networkathon-2026';
+
+export type HackathonTeamRole =
+  | 'Team Leader'
+  | 'Smart Contract / Backend'
+  | 'Frontend / UI'
+  | 'Media & Promotion'
+  | 'Community Promoter'
+  | 'Designer'
+  | 'Member';
+
+export interface HackathonTeamMember {
+  handle: string;
+  name: string;
+  role: HackathonTeamRole;
+  joinedAt: string;
+}
+
+export interface HackathonJoinRequest {
+  id: string;
+  handle: string;
+  name: string;
+  note: string;
+  requestedAt: string;
+}
+
+export interface HackathonTeam {
+  id: string;
+  code: string;
+  name: string;
+  hackathonId: string;
+  hackathonTitle: string;
+  leaderHandle: string;
+  leaderName: string;
+  description: string;
+  members: HackathonTeamMember[];
+  joinRequests: HackathonJoinRequest[];
+  createdAt: string;
+}
 
 export interface HackathonApplication {
   id: string;
